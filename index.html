@@ -1,243 +1,955 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UKDTracker — Universal Stat Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #131823;
-      --border: #232b3b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #a855f7;
-      --good: #22c55e;
-      --warn: #f59e0b;
+      color-scheme: dark;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px 16px 60px;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.14), transparent 38%),
+        #070a10;
+      color: #f1f5f9;
+      overflow-x: hidden;
     }
-    .container { max-width: 1020px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px 24px; margin-bottom: 18px;
+    .glass-card {
+      background: linear-gradient(180deg, rgba(20, 27, 41, 0.92) 0%, rgba(13, 18, 29, 0.95) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
     }
-    .brand { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
-    .handle { font-size: 28px; font-weight: 800; margin-top: 2px; }
-    .badge {
-      display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; background: rgba(56,189,248,0.14); color: var(--accent);
-      border: 1px solid rgba(56,189,248,0.3);
+    .tab-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.22));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
     }
-    .hero-stats { display: flex; gap: 20px; align-items: center; }
-    .level-box { text-align: center; }
-    .level-num {
-      font-size: 40px; font-weight: 900; line-height: 1;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .toast-pop {
+      animation: toastIn 0.18s ease-out;
     }
-    .level-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
-    .ring-wrap {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: conic-gradient(var(--good) 0deg, var(--border) 0deg);
-      display: flex; align-items: center; justify-content: center;
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .ring-inner {
-      width: 54px; height: 54px; border-radius: 50%; background: var(--card);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700;
-    }
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .tab {
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px;
-    }
-    .tab.active { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
-    }
-    .card h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 14px; }
-    .bar-row { margin-bottom: 14px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-    .bar-track { height: 10px; background: #1e2636; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-    .pure-aim-score { font-size: 46px; font-weight: 900; color: var(--accent2); line-height: 1; }
-    .gap-box {
-      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
-      background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.28);
-      font-size: 13px; line-height: 1.45;
-    }
-    .gap-title { font-weight: 700; color: var(--text); margin-bottom: 4px; }
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 8px; }
-    .mini-stat {
-      background: #0f141e; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-    }
-    .mini-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .mini-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    .hidden { display: none; }
-    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <div class="brand">UKDTracker • Universal Stat Tracker</div>
-        <div class="handle" id="handle">Loading...</div>
-        <div class="badge" id="archetype">—</div>
-      </div>
-      <div class="hero-stats">
-        <div class="level-box">
-          <div class="level-num" id="overallLevel">--</div>
-          <div class="level-label">Overall Level</div>
-        </div>
-        <div class="ring-wrap" id="ringWrap" title="Weekly Focused Reps">
-          <div class="ring-inner">
-            <span id="ringText">0/20</span>
-            <span style="font-size:9px;color:var(--muted);">REPS</span>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab active" data-tab="overview">Overview</button>
-      <button class="tab" data-tab="valorant">Valorant</button>
-      <button class="tab" data-tab="siege">R6 Siege</button>
-      <button class="tab" data-tab="kovaaks">KovaaK's (Pure Aim)</button>
-    </div>
-
-    <!-- OVERVIEW -->
-    <div id="tab-overview" class="grid">
-      <div class="card">
-        <h2>Cross-Game Skill Radar</h2>
-        <canvas id="radarChart" height="250"></canvas>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:18px;">
-        <div class="card">
-          <h2>Universal Pillars</h2>
-          <div id="pillarBars"></div>
-        </div>
-        <div class="card">
-          <h2>Pure Aim Sector (KovaaK's)</h2>
-          <div style="display:flex;align-items:baseline;gap:10px;">
-            <div class="pure-aim-score" id="pureAimScore">--</div>
-            <div style="color:var(--muted);font-size:13px;" id="kovaaksRank">—</div>
-          </div>
-          <div class="gap-box">
-            <div class="gap-title" id="gapLabel">—</div>
-            <div style="color:var(--muted);" id="gapAdvice">—</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- VALORANT -->
-    <div id="tab-valorant" class="card hidden">
-      <h2>Valorant Breakdown</h2>
-      <div class="stat-grid" id="valorantStats"></div>
-    </div>
-
-    <!-- SIEGE -->
-    <div id="tab-siege" class="card hidden">
-      <h2>Rainbow Six Siege Breakdown</h2>
-      <div class="stat-grid" id="siegeStats"></div>
-    </div>
-
-    <!-- KOVAAKS -->
-    <div id="tab-kovaaks" class="card hidden">
-      <h2>KovaaK's Pure Aim Percentiles</h2>
-      <div id="kovaaksBars"></div>
-    </div>
-
-    <footer>Built on GitHub Pages • Edit <code>stats.json</code> to update your numbers</footer>
+<body class="min-h-screen pb-16 antialiased">
+  <!-- Non-blocking Toast Banner -->
+  <div id="toast" class="toast-pop fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-sky-400/40 bg-slate-900/95 px-4 py-3 text-sm font-medium text-slate-100 shadow-2xl backdrop-blur-md">
+    <span id="toastText">Saved</span>
   </div>
 
-  <script src="scoring.js"></script>
+  <!-- Top Utility Bar -->
+  <div class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-purple-600 font-black text-slate-950 shadow-md">
+          U
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold tracking-tight text-white">UKDTracker</span>
+            <span class="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">v2 Esports</span>
+          </div>
+          <p id="dataSourceBadge" class="text-[11px] text-slate-400">Initializing fallback telemetry...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenEditor" type="button" class="rounded-xl border border-sky-400/40 bg-sky-500/15 px-3.5 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/25">
+          Edit Stats / Export JSON
+        </button>
+        <button id="btnResetAll" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800">
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6">
+    <!-- 1. TOP HERO BANNER + GAME ARTWORK STRIP -->
+    <section class="glass-card relative overflow-hidden rounded-3xl p-5 sm:p-7">
+      <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-purple-600/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -left-24 -bottom-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"></div>
+
+      <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Profile Picture + Identity -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div class="group relative shrink-0 self-start sm:self-center">
+            <div id="avatarFrame" class="h-24 w-24 overflow-hidden rounded-2xl border-2 border-sky-400/60 bg-slate-900 shadow-lg ring-4 ring-sky-500/10">
+              <img id="avatarImg" src="" alt="Player Avatar" class="h-full w-full object-cover hidden" />
+              <div id="avatarSvgHost" class="flex h-full w-full items-center justify-center"></div>
+            </div>
+            <label for="avatarUpload" class="mt-2 flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-sky-400 hover:text-sky-300">
+              Upload Photo
+            </label>
+            <input id="avatarUpload" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 id="playerHandle" class="text-3xl font-black tracking-tight text-white sm:text-4xl">JustaKooli</h1>
+              <span id="archetypeBadge" class="rounded-full border border-purple-400/40 bg-purple-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-200">
+                All-Rounder
+              </span>
+              <span id="weeklyDeltaPill" class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">
+                +0.0 Lvl / wk
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 sm:text-sm">
+              Cross-game competitive telemetry • Separate <span class="font-semibold text-purple-300">Pure Aim</span> sector • Squad study rooms
+            </p>
+
+            <!-- Preset Avatars + Optional Custom URL -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Presets:</span>
+              <div id="presetAvatars" class="flex items-center gap-1.5"></div>
+              <div class="flex items-center gap-1.5">
+                <input id="avatarUrlInput" type="url" placeholder="Custom image URL..." class="w-44 rounded-lg border border-slate-700/90 bg-slate-950/80 px-2.5 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none" />
+                <button id="btnApplyAvatarUrl" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700">Set</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Level + Consistency Ring -->
+        <div class="flex items-center gap-5 self-start rounded-2xl border border-slate-800 bg-slate-950/70 px-5 py-4 lg:self-center">
+          <div class="text-center">
+            <div id="overallLevel" class="bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text font-mono text-5xl font-black leading-none text-transparent">--</div>
+            <div class="mt-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400">Overall Level</div>
+            <div id="overallTier" class="mt-0.5 text-xs font-semibold text-sky-300">Tier —</div>
+          </div>
+
+          <div class="h-12 w-px bg-slate-800"></div>
+
+          <div class="flex flex-col items-center">
+            <div id="ringWrap" class="flex h-20 w-20 items-center justify-center rounded-full p-[5px]" style="background: conic-gradient(#22c55e 0deg, #1e293b 0deg);">
+              <div class="flex h-full w-full flex-col items-center justify-center rounded-full bg-slate-950">
+                <span id="ringText" class="font-mono text-sm font-extrabold text-white">0/20</span>
+                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Reps</span>
+              </div>
+            </div>
+            <span class="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Study Ring</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stylized Game Artwork Banners (Zero external 404s + optional URL override) -->
+      <div class="relative mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-3">
+        <!-- Valorant Banner -->
+        <button type="button" data-jump-tab="valorant" class="group relative h-24 overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-r from-rose-950/90 via-slate-900 to-slate-950 p-4 text-left transition hover:border-rose-400/70">
+          <img id="bannerImg-valorant" src="" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 hidden" />
+          <svg class="pointer-events-none absolute -right-3 -bottom-4 h-28 w-28 text-rose-500/20 transition group-hover:scale-110" viewBox="0 0 100 100" fill="currentColor">
+            <polygon points="15,20 42,20 75,80 48,80" />
+            <polygon points="58,20 85,20 68,52 52,52" />
+          </svg>
+          <div class="relative flex h-full flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Tactical 5v5</span>
+              <span id="bannerValRank" class="font-mono text-xs font-bold text-white">Plat 2</span>
+            </div>
+            <div>
+              <div class="text-base font-black tracking-wide text-white">VALORANT</div>
+              <div id="bannerValSub" class="text-[11px] text-rose-200/80">ADR 148 • HS 24.5%</div>
+            </div>
+          </div>
+        </button>
+
+        <!-- R6 Siege Banner -->
+        <button type="button" data-jump-tab="siege" class="group relative h-24 overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-r from-sky-950/90 via-slate-900 to-slate-950 p-4 text-left transition hover:border-sky-400/70">
+          <img id="bannerImg-siege" src="" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 hidden" />
+          <svg class="pointer-events-none absolute -right-3 -bottom-4 h-28 w-28 text-sky-400/20 transition group-hover:scale-110" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8">
+            <rect x="20" y="20" width="60" height="60" rx="12" />
+            <path d="M36 66 L50 34 L64 66 M41 55 H59" />
+          </svg>
+          <div class="relative flex h-full flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-sky-300">Breach &amp; Intel</span>
+              <span id="bannerSiegeRank" class="font-mono text-xs font-bold text-white">Gold 1</span>
+            </div>
+            <div>
+              <div class="text-base font-black tracking-wide text-white">RAINBOW SIX SIEGE</div>
+              <div id="bannerSiegeSub" class="text-[11px] text-sky-200/80">K/D 1.18 • HS 44.0%</div>
+            </div>
+          </div>
+        </button>
+
+        <!-- KovaaK's Banner -->
+        <button type="button" data-jump-tab="kovaaks" class="group relative h-24 overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/90 via-slate-900 to-slate-950 p-4 text-left transition hover:border-purple-400/70">
+          <img id="bannerImg-kovaaks" src="" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 hidden" />
+          <svg class="pointer-events-none absolute -right-3 -bottom-4 h-28 w-28 text-purple-400/20 transition group-hover:scale-110" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
+            <circle cx="52" cy="50" r="28" />
+            <circle cx="52" cy="50" r="12" />
+            <line x1="52" y1="10" x2="52" y2="90" />
+            <line x1="12" y1="50" x2="92" y2="50" />
+          </svg>
+          <div class="relative flex h-full flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-purple-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-purple-300">Pure Aim Lab</span>
+              <span id="bannerKovaaksRank" class="font-mono text-xs font-bold text-white">Voltaic Plat</span>
+            </div>
+            <div>
+              <div class="text-base font-black tracking-wide text-white">KOVAAK'S</div>
+              <div id="bannerKovaaksSub" class="text-[11px] text-purple-200/80">Harmonic Index --</div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. NAVIGATION TABS (Overview text + Square Game Icon Badges + Social) -->
+    <nav class="flex flex-wrap gap-2.5" aria-label="Dashboard sections">
+      <button type="button" data-tab="overview" class="nav-tab tab-active flex items-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/90 px-4 py-2.5 text-sm font-bold text-slate-200 transition hover:border-sky-400/60">
+        <span>Overview</span>
+      </button>
+
+      <button type="button" data-tab="valorant" class="nav-tab flex items-center gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/90 px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:border-rose-400/60">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-red-700 text-white shadow-inner">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h4.5l7.5 12h-4.5L4 5zm11.5 0H20l-4.2 7.5h-4.2L15.5 5z"/></svg>
+        </span>
+        <span>Valorant</span>
+      </button>
+
+      <button type="button" data-tab="siege" class="nav-tab flex items-center gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/90 px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:border-sky-400/60">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-indigo-700 text-white shadow-inner">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 16.5L12 8l3.5 8.5M9.8 14h4.4"/></svg>
+        </span>
+        <span>R6 Siege</span>
+      </button>
+
+      <button type="button" data-tab="kovaaks" class="nav-tab flex items-center gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/90 px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:border-purple-400/60">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-fuchsia-700 text-white shadow-inner">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </span>
+        <span>KovaaK's</span>
+      </button>
+
+      <button type="button" data-tab="social" class="nav-tab flex items-center gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/90 px-4 py-2.5 text-sm font-bold text-slate-200 transition hover:border-emerald-400/60">
+        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500/20 text-xs font-black text-emerald-300">S</span>
+        <span>Social &amp; Parties</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="view-overview" class="tab-view space-y-6">
+      <!-- Above-the-fold Grid: Radar Left | Overall Stats + Pure Aim Right -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="glass-card rounded-3xl p-6 lg:col-span-7">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-widest text-sky-400">Cross-Game Skill Radar</h2>
+              <p class="text-xs text-slate-400">Confidence-weighted overlay: Blended vs. Valorant vs. R6 Siege</p>
+            </div>
+            <span class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300">0–100 Scale</span>
+          </div>
+          <div class="mx-auto max-w-xl">
+            <canvas id="radarChart" height="290"></canvas>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-6 lg:col-span-5">
+          <!-- Overall Stats Summary Card (Replaces top-right Pillars box) -->
+          <div class="glass-card rounded-3xl p-6">
+            <div class="mb-4 flex items-center justify-between">
+              <h2 class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Overall Stats</h2>
+              <span id="overallMatchesTotal" class="font-mono text-xs text-slate-400">0 matches</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Combat Index</div>
+                <div id="statCombatIndex" class="mt-1 font-mono text-2xl font-black text-white">--</div>
+                <div class="text-[11px] text-slate-500">ADR + K/D blend</div>
+              </div>
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Blended HS%</div>
+                <div id="statBlendedHs" class="mt-1 font-mono text-2xl font-black text-sky-300">--</div>
+                <div class="text-[11px] text-slate-500">Val + Siege avg</div>
+              </div>
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Objective Eff.</div>
+                <div id="statObjEff" class="mt-1 font-mono text-2xl font-black text-emerald-300">--</div>
+                <div class="text-[11px] text-slate-500">KAST / KOST / Win</div>
+              </div>
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Weekly Delta</div>
+                <div id="statWeeklyDelta" class="mt-1 font-mono text-2xl font-black text-purple-300">+0.0</div>
+                <div class="text-[11px] text-slate-500">Study room pace</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pure Aim Sector (KovaaK's) -->
+          <div class="glass-card rounded-3xl p-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-extrabold uppercase tracking-widest text-purple-400">Pure Aim Sector (KovaaK's)</h2>
+              <span id="kovaaksBenchmarkTag" class="rounded-full border border-purple-400/30 bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">Voltaic S5</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-3">
+              <span id="pureAimScore" class="font-mono text-5xl font-black text-purple-300">--</span>
+              <span class="text-xs text-slate-400">harmonic mean (anti-one-trick)</span>
+            </div>
+            <div class="mt-4 rounded-2xl border border-purple-500/25 bg-purple-950/30 p-3.5">
+              <div class="flex items-center justify-between text-xs font-bold text-white">
+                <span id="gapLabel">Diagnostic Gap</span>
+                <span id="gapDelta" class="font-mono text-purple-300">+0</span>
+              </div>
+              <p id="gapAdvice" class="mt-1 text-xs leading-relaxed text-slate-300"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Below-the-fold: Universal Pillars & Breakdown (Scroll to inspect) -->
+      <section class="glass-card rounded-3xl p-6 sm:p-7">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">Below the Fold • Deep Diagnostics</span>
+            <h2 class="mt-1 text-xl font-black text-white">Universal Pillars &amp; Cross-Game Breakdown</h2>
+          </div>
+          <p class="text-xs text-slate-400">Normalized 0–100 pillars weighted by match sample-size confidence.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div id="pillarBars" class="space-y-4 lg:col-span-6"></div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+            <div class="rounded-2xl border border-rose-500/25 bg-slate-950/70 p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-300">Valorant Weights</div>
+              <div id="valPillarSummary" class="mt-3 space-y-2 text-xs text-slate-300"></div>
+            </div>
+            <div class="rounded-2xl border border-sky-500/25 bg-slate-950/70 p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">R6 Siege Weights</div>
+              <div id="siegePillarSummary" class="mt-3 space-y-2 text-xs text-slate-300"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: VALORANT -->
+    <section id="view-valorant" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black text-white">Valorant Telemetry</h2>
+            <p class="text-xs text-slate-400">Mechanics (40% HS, 30% FB, 30% ADR) • Game Sense (55% KAST, 45% Clutch)</p>
+          </div>
+          <span id="valRankPill" class="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-1 font-mono text-sm font-bold text-rose-200">Platinum 2</span>
+        </div>
+        <div id="valStatGrid" class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIEGE -->
+    <section id="view-siege" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black text-white">Rainbow Six Siege Telemetry</h2>
+            <p class="text-xs text-slate-400">Mechanics (40% HS, 35% K/D, 25% KPM) • Game Sense (50% Win%, 50% KOST)</p>
+          </div>
+          <span id="siegeRankPill" class="rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-1 font-mono text-sm font-bold text-sky-200">Gold 1</span>
+        </div>
+        <div id="siegeStatGrid" class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KOVAAK'S -->
+    <section id="view-kovaaks" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black text-white">KovaaK's Pure Aim Benchmarks</h2>
+            <p class="text-xs text-slate-400">Isolated from Overall Level so non-aim games aren't penalized.</p>
+          </div>
+          <span id="kovaaksPill" class="rounded-xl border border-purple-400/40 bg-purple-500/15 px-3 py-1 font-mono text-sm font-bold text-purple-200">Platinum</span>
+        </div>
+        <div id="kovaaksBars" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOCIAL & STUDY PARTIES -->
+    <section id="view-social" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Study Parties & Weekly Leaderboard -->
+        <div class="glass-card space-y-5 rounded-3xl p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black text-white">Study Parties (Squad Rooms)</h2>
+              <p class="text-xs text-slate-400">Study-app style weekly Δ rivalry + Overall Level rankings.</p>
+            </div>
+            <div id="partyButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="partyLeaderboard" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Add Friend ("The Boys") -->
+        <div class="glass-card space-y-4 rounded-3xl p-6 lg:col-span-5">
+          <h2 class="text-lg font-black text-white">Add Squadmate</h2>
+          <p class="text-xs text-slate-400">Add a friend to compare radar pillars and Pure Aim gaps side-by-side.</p>
+          <form id="addFriendForm" class="space-y-3">
+            <input id="friendHandle" type="text" required placeholder="Friend handle (e.g. Dex)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs text-slate-400">
+                Val ADR
+                <input id="friendAdr" type="number" min="40" max="320" value="152" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white" />
+              </label>
+              <label class="text-xs text-slate-400">
+                Siege K/D
+                <input id="friendKd" type="number" step="0.05" min="0.4" max="2.5" value="1.22" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white" />
+              </label>
+              <label class="text-xs text-slate-400">
+                KovaaK's Pure Aim
+                <input id="friendAim" type="number" min="1" max="100" value="80" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white" />
+              </label>
+              <label class="text-xs text-slate-400">
+                Weekly Δ Lvl
+                <input id="friendDelta" type="number" step="0.5" min="-10" max="20" value="3.0" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white" />
+              </label>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-emerald-400">
+              Add to Friends List
+            </button>
+          </form>
+
+          <div class="border-t border-slate-800 pt-3">
+            <div class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Roster</div>
+            <div id="friendsRoster" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Comparison -->
+      <div class="glass-card rounded-3xl p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-white">Side-by-Side Profile Comparison</h2>
+            <p class="text-xs text-slate-400">You vs. selected squadmate across pillars and Pure Aim.</p>
+          </div>
+          <select id="compareSelect" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-white focus:border-sky-400 focus:outline-none"></select>
+        </div>
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <canvas id="compareChart" height="250"></canvas>
+          </div>
+          <div id="compareBars" class="flex flex-col justify-center space-y-3.5 lg:col-span-6"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDIT STATS / EXPORT JSON MODAL -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-card max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-white">Edit Stats &amp; Export JSON</h3>
+          <p class="text-xs text-slate-400">Changes persist in localStorage. Optional banner image URLs can also be set.</p>
+        </div>
+        <button id="btnCloseEditor" type="button" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <label class="text-xs text-slate-300">
+          Handle
+          <input id="edHandle" type="text" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-slate-300">
+          Weekly Reps
+          <input id="edReps" type="number" min="0" max="100" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-slate-300">
+          Weekly Delta (Lvl)
+          <input id="edDelta" type="number" step="0.5" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+
+        <label class="text-xs text-rose-300">
+          Valorant ADR
+          <input id="edValAdr" type="number" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-rose-300">
+          Valorant HS %
+          <input id="edValHs" type="number" step="0.1" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-rose-300">
+          Valorant KAST %
+          <input id="edValKast" type="number" step="0.1" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+
+        <label class="text-xs text-sky-300">
+          Siege K/D
+          <input id="edSiegeKd" type="number" step="0.01" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-sky-300">
+          Siege HS %
+          <input id="edSiegeHs" type="number" step="0.1" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-sky-300">
+          Siege Win %
+          <input id="edSiegeWin" type="number" step="0.1" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+
+        <label class="text-xs text-purple-300">
+          KovaaK's Static %
+          <input id="edKStatic" type="number" min="0" max="100" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-purple-300">
+          KovaaK's Smooth %
+          <input id="edKSmooth" type="number" min="0" max="100" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-purple-300">
+          KovaaK's Switching %
+          <input id="edKSwitch" type="number" min="0" max="100" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </label>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label class="text-xs text-slate-400">
+          Val Banner URL (optional)
+          <input id="edBannerVal" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+        </label>
+        <label class="text-xs text-slate-400">
+          Siege Banner URL (optional)
+          <input id="edBannerSiege" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+        </label>
+        <label class="text-xs text-slate-400">
+          KovaaK's Banner URL (optional)
+          <input id="edBannerKovaaks" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white" />
+        </label>
+      </div>
+
+      <div class="mt-4">
+        <div class="mb-1 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-400">JSON Snapshot (for stats.json)</span>
+          <button id="btnCopyJson" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700">Copy JSON</button>
+        </div>
+        <textarea id="jsonPreview" rows="6" readonly class="w-full rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300"></textarea>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button id="btnCancelEditor" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">Cancel</button>
+        <button id="btnSaveEditor" type="button" class="rounded-xl bg-sky-500 px-5 py-2 text-xs font-extrabold text-slate-950 hover:bg-sky-400">Save &amp; Recalculate</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    let radarChart;
+    // =========================================================================
+    // 1. EMBEDDED DEFAULT STATS & SCORING LOGIC
+    // =========================================================================
+    const DEFAULT_STATS = {
+      player: {
+        handle: "JustaKooli",
+        weeklyReps: 14,
+        weeklyGoal: 20,
+        weeklyDelta: 2.5,
+        avatarPreset: "cyber",
+        avatarCustom: ""
+      },
+      banners: {
+        valorant: "",
+        siege: "",
+        kovaaks: ""
+      },
+      valorant: {
+        rank: "Platinum 2",
+        matches: 48,
+        headshotPct: 24.5,
+        firstBloodPct: 13.0,
+        adr: 148,
+        kastPct: 72.5,
+        clutchPct: 16.0,
+        acsConsistency: 78
+      },
+      siege: {
+        rank: "Gold 1",
+        matches: 32,
+        headshotPct: 44.0,
+        kd: 1.18,
+        killsPerMatch: 5.4,
+        winPct: 53.5,
+        kostPct: 68.0,
+        matchConsistency: 71
+      },
+      kovaaks: {
+        benchmark: "Voltaic S5",
+        rank: "Platinum",
+        percentiles: {
+          staticClicking: 78,
+          dynamicClicking: 72,
+          smoothTracking: 81,
+          reactivityTracking: 74,
+          switching: 76
+        }
+      }
+    };
 
-    function renderBars(containerId, items) {
-      document.getElementById(containerId).innerHTML = items.map(item => `
-        <div class="bar-row">
-          <div class="bar-head"><span>${item.label}</span><span>${item.value} / 100</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${item.value}%"></div></div>
-        </div>
-      `).join('');
+    const DEFAULT_FRIENDS = [
+      { id: "dex", handle: "Dex_IGL", party: "late-night", weeklyDelta: 3.5, valAdr: 136, valHs: 20.5, valKast: 77.0, siegeKd: 1.08, siegeHs: 39.0, siegeWin: 58.0, pureAim: 67, archetype: "Tactical IGL" },
+      { id: "sara", handle: "SaraAim", party: "aim-vods", weeklyDelta: 4.0, valAdr: 166, valHs: 31.0, valKast: 70.0, siegeKd: 1.29, siegeHs: 49.0, siegeWin: 51.0, pureAim: 89, archetype: "Entry Fragger" },
+      { id: "marco", handle: "MarcoAnchor", party: "late-night", weeklyDelta: 1.5, valAdr: 132, valHs: 19.0, valKast: 75.0, siegeKd: 1.15, siegeHs: 37.0, siegeWin: 55.0, pureAim: 72, archetype: "Steady Anchor" }
+    ];
+
+    const PARTIES = [
+      { id: "all", label: "All Squad" },
+      { id: "late-night", label: "Late Night Ranked" },
+      { id: "aim-vods", label: "Aim Lab & VODs" }
+    ];
+
+    const AVATAR_PRESETS = [
+      { id: "cyber", label: "Cyber", bg: "from-sky-500 to-indigo-700", glyph: "JK" },
+      { id: "crimson", label: "Crimson", bg: "from-rose-500 to-orange-600", glyph: "VX" },
+      { id: "violet", label: "Violet", bg: "from-purple-500 to-fuchsia-700", glyph: "KV" },
+      { id: "emerald", label: "Emerald", bg: "from-emerald-400 to-teal-700", glyph: "SQ" }
+    ];
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, Math.round(val)));
     }
 
-    function renderMiniStats(containerId, items) {
-      document.getElementById(containerId).innerHTML = items.map(i => `
-        <div class="mini-stat">
-          <div class="mini-label">${i.label}</div>
-          <div class="mini-val">${i.value}</div>
-        </div>
-      `).join('');
+    function toPercentile(value, mean, std) {
+      const z = (value - mean) / std;
+      return clamp(50 + z * 16.5);
     }
 
-    async function init() {
-      const res = await fetch('stats.json');
-      const data = await res.json();
-      const profile = calculateProfile(data);
+    function confidenceWeight(matches) {
+      if (matches >= 40) return 1.0;
+      if (matches >= 20) return 0.8;
+      if (matches >= 10) return 0.55;
+      return 0.3;
+    }
 
-      document.getElementById('handle').textContent = data.player.handle;
-      document.getElementById('archetype').textContent = profile.archetype;
-      document.getElementById('overallLevel').textContent = profile.overallLevel;
-      document.getElementById('pureAimScore').textContent = profile.pureAim;
-      document.getElementById('kovaaksRank').textContent = `${data.kovaaks.benchmark} • ${data.kovaaks.rank}`;
-      document.getElementById('gapLabel').textContent = `${profile.gapLabel} (${profile.gap >= 0 ? '+' : ''}${profile.gap} vs In-Game)`;
-      document.getElementById('gapAdvice').textContent = profile.gapAdvice;
+    function harmonicMean(values) {
+      const valid = (values || []).filter((v) => typeof v === "number" && v > 0);
+      if (!valid.length) return 0;
+      const sumReciprocals = valid.reduce((acc, v) => acc + 1 / v, 0);
+      return clamp(valid.length / sumReciprocals);
+    }
 
-      // Weekly consistency ring
-      const pct = Math.min(1, data.player.weeklyReps / data.player.weeklyGoal);
-      document.getElementById('ringWrap').style.background =
-        `conic-gradient(var(--good) ${pct * 360}deg, var(--border) ${pct * 360}deg)`;
-      document.getElementById('ringText').textContent = `${data.player.weeklyReps}/${data.player.weeklyGoal}`;
+    function calculateProfile(data) {
+      const val = data.valorant;
+      const valMechanics = clamp(
+        0.40 * toPercentile(val.headshotPct, 19, 6) +
+        0.30 * toPercentile(val.firstBloodPct, 10, 4) +
+        0.30 * toPercentile(val.adr, 130, 25)
+      );
+      const valGameSense = clamp(
+        0.55 * toPercentile(val.kastPct, 68, 7) +
+        0.45 * toPercentile(val.clutchPct, 13, 5)
+      );
+      const valConsistency = clamp(val.acsConsistency);
+      const valImpact = clamp(0.5 * toPercentile(val.adr, 130, 25) + 0.5 * toPercentile(val.kastPct, 68, 7));
 
-      renderBars('pillarBars', [
-        { label: 'Mechanics / Aim', value: profile.pillars.mechanics },
-        { label: 'Game Sense', value: profile.pillars.gameSense },
-        { label: 'Consistency', value: profile.pillars.consistency },
-        { label: 'Impact', value: profile.pillars.impact }
-      ]);
+      const r6 = data.siege;
+      const r6Mechanics = clamp(
+        0.40 * toPercentile(r6.headshotPct, 38, 10) +
+        0.35 * toPercentile(r6.kd, 1.0, 0.25) +
+        0.25 * toPercentile(r6.killsPerMatch, 4.5, 1.2)
+      );
+      const r6GameSense = clamp(
+        0.50 * toPercentile(r6.winPct, 50, 7) +
+        0.50 * toPercentile(r6.kostPct, 63, 8)
+      );
+      const r6Consistency = clamp(r6.matchConsistency);
+      const r6Impact = clamp(0.5 * toPercentile(r6.kd, 1.0, 0.25) + 0.5 * toPercentile(r6.winPct, 50, 7));
 
-      // Radar chart comparing blended vs Valorant vs Siege
-      const ctx = document.getElementById('radarChart').getContext('2d');
+      const wVal = confidenceWeight(val.matches);
+      const wR6 = confidenceWeight(r6.matches);
+      const totalW = wVal + wR6 || 1;
+
+      const pillars = {
+        mechanics: clamp((valMechanics * wVal + r6Mechanics * wR6) / totalW),
+        gameSense: clamp((valGameSense * wVal + r6GameSense * wR6) / totalW),
+        consistency: clamp((valConsistency * wVal + r6Consistency * wR6) / totalW),
+        impact: clamp((valImpact * wVal + r6Impact * wR6) / totalW)
+      };
+
+      const overallLevel = clamp(
+        0.30 * pillars.mechanics +
+        0.35 * pillars.gameSense +
+        0.20 * pillars.consistency +
+        0.15 * pillars.impact
+      );
+
+      const pureAim = harmonicMean(Object.values(data.kovaaks.percentiles));
+      const gap = pureAim - pillars.mechanics;
+
+      let gapLabel = "Balanced Transfer";
+      let gapAdvice = "Your raw mouse control transfers cleanly into in-game fights.";
+      if (gap >= 10) {
+        gapLabel = "Mechanical Surplus";
+        gapAdvice = "Raw aim is ahead of in-game stats. Focus on peeking, crosshair discipline, and positioning.";
+      } else if (gap <= -10) {
+        gapLabel = "High-IQ Carry";
+        gapAdvice = "Game sense is carrying your fights. Grind your weakest KovaaK's subcategory to raise your ceiling.";
+      }
+
+      let archetype = "All-Rounder";
+      if (pillars.mechanics - pillars.gameSense >= 8) archetype = "Entry Fragger";
+      else if (pillars.gameSense - pillars.mechanics >= 8) archetype = "Tactical IGL";
+      else if (pillars.consistency >= 80) archetype = "Steady Anchor";
+
+      const tier =
+        overallLevel >= 85 ? "Radiant / Champ Eq." :
+        overallLevel >= 72 ? "Ascendant / Diamond Eq." :
+        overallLevel >= 58 ? "Platinum Eq." :
+        overallLevel >= 42 ? "Gold Eq." : "Silver / Bronze Eq.";
+
+      return {
+        overallLevel,
+        tier,
+        archetype,
+        pillars,
+        pureAim,
+        gap,
+        gapLabel,
+        gapAdvice,
+        games: {
+          valorant: { mechanics: valMechanics, gameSense: valGameSense, consistency: valConsistency, impact: valImpact },
+          siege: { mechanics: r6Mechanics, gameSense: r6GameSense, consistency: r6Consistency, impact: r6Impact }
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. SAFE JSON LOADER (stats.json -> tempstats.json -> embedded fallback)
+    // =========================================================================
+    const STORAGE_KEY_STATS = "ukdtracker_stats_v2";
+    const STORAGE_KEY_FRIENDS = "ukdtracker_friends_v2";
+
+    let statsData = structuredClone(DEFAULT_STATS);
+    let friendsData = structuredClone(DEFAULT_FRIENDS);
+    let activeParty = "all";
+    let radarChart = null;
+    let compareChart = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    async function tryFetchJson(path) {
+      try {
+        const res = await fetch(path, { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function mergeStats(raw) {
+      return {
+        player: { ...DEFAULT_STATS.player, ...(raw.player || {}) },
+        banners: { ...DEFAULT_STATS.banners, ...(raw.banners || {}) },
+        valorant: { ...DEFAULT_STATS.valorant, ...(raw.valorant || {}) },
+        siege: { ...DEFAULT_STATS.siege, ...(raw.siege || {}) },
+        kovaaks: {
+          ...DEFAULT_STATS.kovaaks,
+          ...(raw.kovaaks || {}),
+          percentiles: { ...DEFAULT_STATS.kovaaks.percentiles, ...((raw.kovaaks && raw.kovaaks.percentiles) || {}) }
+        }
+      };
+    }
+
+    async function loadInitialState() {
+      const saved = localStorage.getItem(STORAGE_KEY_STATS);
+      if (saved) {
+        try {
+          statsData = mergeStats(JSON.parse(saved));
+          document.getElementById("dataSourceBadge").textContent = "Loaded from localStorage";
+        } catch {
+          statsData = structuredClone(DEFAULT_STATS);
+        }
+      } else {
+        const remote = (await tryFetchJson("stats.json")) || (await tryFetchJson("tempstats.json"));
+        if (remote) {
+          statsData = mergeStats(remote);
+          document.getElementById("dataSourceBadge").textContent = "Synced from repo JSON";
+        } else {
+          document.getElementById("dataSourceBadge").textContent = "Using embedded fallback stats (zero 404s)";
+        }
+      }
+
+      const savedFriends = localStorage.getItem(STORAGE_KEY_FRIENDS);
+      if (savedFriends) {
+        try {
+          friendsData = JSON.parse(savedFriends);
+        } catch {
+          friendsData = structuredClone(DEFAULT_FRIENDS);
+        }
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(statsData));
+      localStorage.setItem(STORAGE_KEY_FRIENDS, JSON.stringify(friendsData));
+    }
+
+    // =========================================================================
+    // 3. RENDERING
+    // =========================================================================
+    function renderAvatarPresets() {
+      const host = document.getElementById("presetAvatars");
+      host.innerHTML = AVATAR_PRESETS.map((p) => {
+        const active = !statsData.player.avatarCustom && statsData.player.avatarPreset === p.id;
+        return `<button type="button" data-preset-avatar="${p.id}" title="${p.label}" class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${p.bg} text-[10px] font-black text-white transition ${active ? "ring-2 ring-white scale-105" : "opacity-75 hover:opacity-100"}">${p.glyph}</button>`;
+      }).join("");
+    }
+
+    function renderHeroAndBanners(profile) {
+      const p = statsData.player;
+      document.getElementById("playerHandle").textContent = p.handle;
+      document.getElementById("archetypeBadge").textContent = profile.archetype;
+      document.getElementById("overallLevel").textContent = profile.overallLevel;
+      document.getElementById("overallTier").textContent = profile.tier;
+
+      const delta = Number(p.weeklyDelta || 0);
+      const deltaStr = `${delta >= 0 ? "+" : ""}${delta.toFixed(1)} Lvl / wk`;
+      document.getElementById("weeklyDeltaPill").textContent = deltaStr;
+      document.getElementById("statWeeklyDelta").textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}`;
+
+      // Avatar image vs preset SVG
+      const imgEl = document.getElementById("avatarImg");
+      const svgHost = document.getElementById("avatarSvgHost");
+      if (p.avatarCustom) {
+        imgEl.src = p.avatarCustom;
+        imgEl.classList.remove("hidden");
+        svgHost.classList.add("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+        svgHost.classList.remove("hidden");
+        const preset = AVATAR_PRESETS.find((x) => x.id === p.avatarPreset) || AVATAR_PRESETS[0];
+        svgHost.innerHTML = `<div class="flex h-full w-full items-center justify-center bg-gradient-to-br ${preset.bg} text-2xl font-black text-white">${preset.glyph}</div>`;
+      }
+      renderAvatarPresets();
+
+      // Consistency Ring
+      const pct = Math.min(1, Math.max(0, p.weeklyReps / (p.weeklyGoal || 20)));
+      document.getElementById("ringWrap").style.background = `conic-gradient(#22c55e ${pct * 360}deg, #1e293b ${pct * 360}deg)`;
+      document.getElementById("ringText").textContent = `${p.weeklyReps}/${p.weeklyGoal}`;
+
+      // Game Banners + optional image URL override
+      const applyBannerImg = (id, url) => {
+        const img = document.getElementById(id);
+        if (url && url.trim()) {
+          img.src = url.trim();
+          img.classList.remove("hidden");
+          img.onerror = () => img.classList.add("hidden");
+        } else {
+          img.classList.add("hidden");
+        }
+      };
+      applyBannerImg("bannerImg-valorant", statsData.banners.valorant);
+      applyBannerImg("bannerImg-siege", statsData.banners.siege);
+      applyBannerImg("bannerImg-kovaaks", statsData.banners.kovaaks);
+
+      document.getElementById("bannerValRank").textContent = statsData.valorant.rank;
+      document.getElementById("bannerValSub").textContent = `ADR ${statsData.valorant.adr} • HS ${statsData.valorant.headshotPct}%`;
+      document.getElementById("bannerSiegeRank").textContent = statsData.siege.rank;
+      document.getElementById("bannerSiegeSub").textContent = `K/D ${statsData.siege.kd} • HS ${statsData.siege.headshotPct}%`;
+      document.getElementById("bannerKovaaksRank").textContent = `${statsData.kovaaks.benchmark} ${statsData.kovaaks.rank}`;
+      document.getElementById("bannerKovaaksSub").textContent = `Pure Aim ${profile.pureAim} / 100`;
+    }
+
+    function renderOverview(profile) {
+      const val = statsData.valorant;
+      const r6 = statsData.siege;
+
+      const totalMatches = (val.matches || 0) + (r6.matches || 0);
+      const combatIndex = clamp(toPercentile(val.adr, 130, 25) * 0.55 + toPercentile(r6.kd, 1.0, 0.25) * 0.45);
+      const blendedHs = ((val.headshotPct + r6.headshotPct) / 2).toFixed(1);
+      const objEff = (((val.kastPct + r6.kostPct + r6.winPct) / 3)).toFixed(1);
+
+      document.getElementById("overallMatchesTotal").textContent = `${totalMatches} matches`;
+      document.getElementById("statCombatIndex").textContent = `${combatIndex}/100`;
+      document.getElementById("statBlendedHs").textContent = `${blendedHs}%`;
+      document.getElementById("statObjEff").textContent = `${objEff}%`;
+
+      document.getElementById("kovaaksBenchmarkTag").textContent = `${statsData.kovaaks.benchmark} • ${statsData.kovaaks.rank}`;
+      document.getElementById("pureAimScore").textContent = profile.pureAim;
+      document.getElementById("gapLabel").textContent = profile.gapLabel;
+      document.getElementById("gapDelta").textContent = `${profile.gap >= 0 ? "+" : ""}${profile.gap} vs In-Game`;
+      document.getElementById("gapAdvice").textContent = profile.gapAdvice;
+
+      // Below-the-fold pillar bars
+      const pillars = [
+        { label: "Mechanics / Aim", value: profile.pillars.mechanics, color: "from-sky-400 to-blue-600" },
+        { label: "Game Sense", value: profile.pillars.gameSense, color: "from-emerald-400 to-teal-600" },
+        { label: "Consistency", value: profile.pillars.consistency, color: "from-amber-400 to-orange-500" },
+        { label: "Impact", value: profile.pillars.impact, color: "from-purple-400 to-fuchsia-600" }
+      ];
+      document.getElementById("pillarBars").innerHTML = pillars
+        .map(
+          (item) => `
+          <div>
+            <div class="mb-1.5 flex justify-between text-xs font-bold">
+              <span class="text-slate-200">${item.label}</span>
+              <span class="font-mono text-sky-300">${item.value} / 100</span>
+            </div>
+            <div class="h-2.5 overflow-hidden rounded-full bg-slate-800">
+              <div class="h-full rounded-full bg-gradient-to-r ${item.color}" style="width:${item.value}%"></div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      const fmtGame = (g) => `
+        <div class="flex justify-between"><span>Mechanics</span><span class="font-mono font-bold text-white">${g.mechanics}</span></div>
+        <div class="flex justify-between"><span>Game Sense</span><span class="font-mono font-bold text-white">${g.gameSense}</span></div>
+        <div class="flex justify-between"><span>Consistency</span><span class="font-mono font-bold text-white">${g.consistency}</span></div>
+        <div class="flex justify-between"><span>Impact</span><span class="font-mono font-bold text-white">${g.impact}</span></div>`;
+      document.getElementById("valPillarSummary").innerHTML = fmtGame(profile.games.valorant);
+      document.getElementById("siegePillarSummary").innerHTML = fmtGame(profile.games.siege);
+
+      // Radar Chart
+      const ctx = document.getElementById("radarChart").getContext("2d");
+      if (radarChart) radarChart.destroy();
       radarChart = new Chart(ctx, {
-        type: 'radar',
+        type: "radar",
         data: {
-          labels: ['Mechanics', 'Game Sense', 'Consistency', 'Impact'],
+          labels: ["Mechanics", "Game Sense", "Consistency", "Impact"],
           datasets: [
             {
-              label: 'Overall',
+              label: "Overall Blended",
               data: [profile.pillars.mechanics, profile.pillars.gameSense, profile.pillars.consistency, profile.pillars.impact],
-              backgroundColor: 'rgba(56,189,248,0.22)',
-              borderColor: '#38bdf8',
-              borderWidth: 2
+              backgroundColor: "rgba(56, 189, 248, 0.22)",
+              borderColor: "#38bdf8",
+              borderWidth: 2.5
             },
             {
-              label: 'Valorant',
+              label: "Valorant",
               data: [profile.games.valorant.mechanics, profile.games.valorant.gameSense, profile.games.valorant.consistency, profile.games.valorant.impact],
-              backgroundColor: 'rgba(244,63,94,0.08)',
-              borderColor: '#f43f5e',
+              backgroundColor: "rgba(244, 63, 94, 0.08)",
+              borderColor: "#fb7185",
               borderWidth: 1.5
             },
             {
-              label: 'R6 Siege',
+              label: "R6 Siege",
               data: [profile.games.siege.mechanics, profile.games.siege.gameSense, profile.games.siege.consistency, profile.games.siege.impact],
-              backgroundColor: 'rgba(168,85,247,0.08)',
-              borderColor: '#a855f7',
+              backgroundColor: "rgba(168, 85, 247, 0.08)",
+              borderColor: "#c084fc",
               borderWidth: 1.5
             }
           ]
@@ -245,55 +957,399 @@
         options: {
           scales: {
             r: {
-              min: 0, max: 100,
-              grid: { color: '#232b3b' },
-              angleLines: { color: '#232b3b' },
-              pointLabels: { color: '#cbd5e1', font: { size: 12 } },
+              min: 0,
+              max: 100,
+              grid: { color: "rgba(148,163,184,0.16)" },
+              angleLines: { color: "rgba(148,163,184,0.16)" },
+              pointLabels: { color: "#e2e8f0", font: { size: 12, weight: "600" } },
               ticks: { display: false }
             }
           },
-          plugins: { legend: { labels: { color: '#cbd5e1' } } }
+          plugins: { legend: { labels: { color: "#cbd5e1" } } }
         }
       });
-
-      renderMiniStats('valorantStats', [
-        { label: 'Rank', value: data.valorant.rank },
-        { label: 'Matches', value: data.valorant.matches },
-        { label: 'Headshot %', value: data.valorant.headshotPct + '%' },
-        { label: 'First Blood %', value: data.valorant.firstBloodPct + '%' },
-        { label: 'ADR', value: data.valorant.adr },
-        { label: 'KAST %', value: data.valorant.kastPct + '%' }
-      ]);
-
-      renderMiniStats('siegeStats', [
-        { label: 'Rank', value: data.siege.rank },
-        { label: 'Matches', value: data.siege.matches },
-        { label: 'Headshot %', value: data.siege.headshotPct + '%' },
-        { label: 'K/D Ratio', value: data.siege.kd },
-        { label: 'Win %', value: data.siege.winPct + '%' },
-        { label: 'KOST %', value: data.siege.kostPct + '%' }
-      ]);
-
-      renderBars('kovaaksBars', [
-        { label: 'Static Clicking', value: data.kovaaks.percentiles.staticClicking },
-        { label: 'Dynamic Clicking', value: data.kovaaks.percentiles.dynamicClicking },
-        { label: 'Smooth Tracking', value: data.kovaaks.percentiles.smoothTracking },
-        { label: 'Reactivity Tracking', value: data.kovaaks.percentiles.reactivityTracking },
-        { label: 'Switching', value: data.kovaaks.percentiles.switching }
-      ]);
     }
 
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        ['overview', 'valorant', 'siege', 'kovaaks'].forEach(t => {
-          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
-        });
+    function renderGameTabs() {
+      const v = statsData.valorant;
+      document.getElementById("valRankPill").textContent = v.rank;
+      document.getElementById("valStatGrid").innerHTML = [
+        ["Matches", v.matches],
+        ["ADR", v.adr],
+        ["Headshot %", `${v.headshotPct}%`],
+        ["First Blood %", `${v.firstBloodPct}%`],
+        ["KAST %", `${v.kastPct}%`],
+        ["Clutch %", `${v.clutchPct}%`]
+      ]
+        .map(([l, val]) => `<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4"><div class="text-[11px] uppercase text-slate-400">${l}</div><div class="mt-1 font-mono text-2xl font-black text-white">${val}</div></div>`)
+        .join("");
+
+      const s = statsData.siege;
+      document.getElementById("siegeRankPill").textContent = s.rank;
+      document.getElementById("siegeStatGrid").innerHTML = [
+        ["Matches", s.matches],
+        ["K/D Ratio", s.kd],
+        ["Headshot %", `${s.headshotPct}%`],
+        ["Kills / Match", s.killsPerMatch],
+        ["Win %", `${s.winPct}%`],
+        ["KOST %", `${s.kostPct}%`]
+      ]
+        .map(([l, val]) => `<div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4"><div class="text-[11px] uppercase text-slate-400">${l}</div><div class="mt-1 font-mono text-2xl font-black text-white">${val}</div></div>`)
+        .join("");
+
+      const k = statsData.kovaaks;
+      document.getElementById("kovaaksPill").textContent = `${k.benchmark} • ${k.rank}`;
+      const kItems = [
+        ["Static Clicking", k.percentiles.staticClicking],
+        ["Dynamic Clicking", k.percentiles.dynamicClicking],
+        ["Smooth Tracking", k.percentiles.smoothTracking],
+        ["Reactivity Tracking", k.percentiles.reactivityTracking],
+        ["Switching", k.percentiles.switching]
+      ];
+      document.getElementById("kovaaksBars").innerHTML = kItems
+        .map(
+          ([label, val]) => `
+          <div>
+            <div class="mb-1 flex justify-between text-xs font-bold"><span>${label}</span><span class="font-mono text-purple-300">${val} / 100</span></div>
+            <div class="h-2.5 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-400" style="width:${val}%"></div></div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function friendToProfile(f) {
+      const mech = clamp(toPercentile(f.valAdr, 130, 25) * 0.5 + toPercentile(f.siegeKd, 1.0, 0.25) * 0.5);
+      const sense = clamp(toPercentile(f.valKast, 68, 7) * 0.5 + toPercentile(f.siegeWin, 50, 7) * 0.5);
+      const cons = clamp(65 + (f.weeklyDelta || 0) * 3);
+      const imp = clamp(mech * 0.5 + sense * 0.5);
+      const lvl = clamp(mech * 0.3 + sense * 0.35 + cons * 0.2 + imp * 0.15);
+      return { lvl, mech, sense, cons, imp, pureAim: clamp(f.pureAim) };
+    }
+
+    function renderSocial(myProfile) {
+      // Party buttons
+      document.getElementById("partyButtons").innerHTML = PARTIES.map((pt) => {
+        const active = pt.id === activeParty;
+        return `<button type="button" data-party="${pt.id}" class="party-btn rounded-xl border px-3 py-1.5 text-xs font-bold transition ${active ? "border-emerald-400 bg-emerald-500/20 text-emerald-200" : "border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"}">${pt.label}</button>`;
+      }).join("");
+
+      const entries = [
+        {
+          id: "self",
+          handle: `${statsData.player.handle} (You)`,
+          archetype: myProfile.archetype,
+          weeklyDelta: Number(statsData.player.weeklyDelta || 0),
+          lvl: myProfile.overallLevel,
+          pureAim: myProfile.pureAim,
+          isSelf: true
+        },
+        ...friendsData
+          .filter((f) => activeParty === "all" || f.party === activeParty)
+          .map((f) => {
+            const fp = friendToProfile(f);
+            return { id: f.id, handle: f.handle, archetype: f.archetype, weeklyDelta: f.weeklyDelta, lvl: fp.lvl, pureAim: fp.pureAim, isSelf: false };
+          })
+      ].sort((a, b) => b.weeklyDelta - a.weeklyDelta);
+
+      document.getElementById("partyLeaderboard").innerHTML = entries
+        .map(
+          (e, idx) => `
+          <div class="flex items-center justify-between rounded-2xl border ${e.isSelf ? "border-sky-400/45 bg-sky-500/10" : "border-slate-800 bg-slate-950/75"} px-4 py-3">
+            <div class="flex items-center gap-3">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 font-mono text-xs font-black text-slate-200">#${idx + 1}</span>
+              <div>
+                <div class="text-sm font-bold text-white">${e.handle}</div>
+                <div class="text-[11px] text-slate-400">${e.archetype} • Pure Aim ${e.pureAim}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="font-mono text-sm font-black text-emerald-300">${e.weeklyDelta >= 0 ? "+" : ""}${Number(e.weeklyDelta).toFixed(1)} Δ</div>
+              <div class="font-mono text-[11px] text-slate-400">Lvl ${e.lvl}</div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      // Roster
+      document.getElementById("friendsRoster").innerHTML = friendsData.length
+        ? friendsData
+            .map(
+              (f) => `
+              <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
+                <div><span class="font-bold text-white">${f.handle}</span> <span class="text-slate-400">• ${f.archetype}</span></div>
+                <button type="button" data-remove-friend="${f.id}" class="rounded-md px-2 py-0.5 font-semibold text-rose-300 hover:bg-rose-500/15">Remove</button>
+              </div>`
+            )
+            .join("")
+        : '<div class="text-xs text-slate-500">No squadmates added yet.</div>';
+
+      // Compare dropdown
+      const sel = document.getElementById("compareSelect");
+      const prev = sel.value;
+      sel.innerHTML = friendsData.map((f) => `<option value="${f.id}">${f.handle}</option>`).join("");
+      if (friendsData.some((f) => f.id === prev)) sel.value = prev;
+
+      const target = friendsData.find((f) => f.id === sel.value) || friendsData[0];
+      if (!target) {
+        document.getElementById("compareBars").innerHTML = '<div class="text-xs text-slate-400">Add a friend to run side-by-side comparison.</div>';
+        return;
+      }
+
+      const tp = friendToProfile(target);
+      const metrics = [
+        ["Overall Level", myProfile.overallLevel, tp.lvl],
+        ["Mechanics", myProfile.pillars.mechanics, tp.mech],
+        ["Game Sense", myProfile.pillars.gameSense, tp.sense],
+        ["Consistency", myProfile.pillars.consistency, tp.cons],
+        ["Pure Aim (KovaaK's)", myProfile.pureAim, tp.pureAim]
+      ];
+
+      document.getElementById("compareBars").innerHTML = metrics
+        .map(([label, mine, theirs]) => {
+          const diff = mine - theirs;
+          const diffCls = diff >= 0 ? "text-emerald-300" : "text-rose-300";
+          return `
+            <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
+              <div class="flex justify-between text-xs font-bold">
+                <span>${label}</span>
+                <span class="font-mono ${diffCls}">${diff >= 0 ? "+" : ""}${diff} vs ${target.handle}</span>
+              </div>
+              <div class="mt-1.5 flex justify-between font-mono text-[11px] text-slate-400">
+                <span>You: ${mine}</span>
+                <span>${target.handle}: ${theirs}</span>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      const cctx = document.getElementById("compareChart").getContext("2d");
+      if (compareChart) compareChart.destroy();
+      compareChart = new Chart(cctx, {
+        type: "radar",
+        data: {
+          labels: ["Mechanics", "Game Sense", "Consistency", "Impact", "Pure Aim"],
+          datasets: [
+            {
+              label: statsData.player.handle,
+              data: [myProfile.pillars.mechanics, myProfile.pillars.gameSense, myProfile.pillars.consistency, myProfile.pillars.impact, myProfile.pureAim],
+              backgroundColor: "rgba(56, 189, 248, 0.22)",
+              borderColor: "#38bdf8",
+              borderWidth: 2
+            },
+            {
+              label: target.handle,
+              data: [tp.mech, tp.sense, tp.cons, tp.imp, tp.pureAim],
+              backgroundColor: "rgba(16, 185, 129, 0.18)",
+              borderColor: "#34d399",
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              grid: { color: "rgba(148,163,184,0.16)" },
+              angleLines: { color: "rgba(148,163,184,0.16)" },
+              pointLabels: { color: "#e2e8f0" },
+              ticks: { display: false }
+            }
+          },
+          plugins: { legend: { labels: { color: "#cbd5e1" } } }
+        }
       });
+    }
+
+    function renderAll() {
+      const profile = calculateProfile(statsData);
+      renderHeroAndBanners(profile);
+      renderOverview(profile);
+      renderGameTabs();
+      renderSocial(profile);
+    }
+
+    // =========================================================================
+    // 4. INTERACTIONS, AVATAR UPLOAD, SOCIAL & EDITOR MODAL
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("tab-active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-view").forEach((view) => {
+        view.classList.toggle("hidden", view.id !== `view-${tabName}`);
+      });
+      if (tabName === "social") renderSocial(calculateProfile(statsData));
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    init();
+    document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
+    });
+
+    document.getElementById("presetAvatars").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-preset-avatar]");
+      if (!btn) return;
+      statsData.player.avatarPreset = btn.dataset.presetAvatar;
+      statsData.player.avatarCustom = "";
+      persistState();
+      renderAll();
+      showToast("Avatar preset updated");
+    });
+
+    document.getElementById("avatarUpload").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        statsData.player.avatarCustom = String(reader.result || "");
+        persistState();
+        renderAll();
+        showToast("Profile picture saved");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnApplyAvatarUrl").addEventListener("click", () => {
+      const url = document.getElementById("avatarUrlInput").value.trim();
+      if (!url) return;
+      statsData.player.avatarCustom = url;
+      persistState();
+      renderAll();
+      showToast("Custom avatar URL applied");
+    });
+
+    document.getElementById("partyButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-party]");
+      if (!btn) return;
+      activeParty = btn.dataset.party;
+      renderSocial(calculateProfile(statsData));
+    });
+
+    document.getElementById("addFriendForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const handle = document.getElementById("friendHandle").value.trim();
+      if (!handle) return;
+      const valAdr = Number(document.getElementById("friendAdr").value) || 135;
+      const siegeKd = Number(document.getElementById("friendKd").value) || 1.05;
+      const pureAim = clamp(Number(document.getElementById("friendAim").value) || 70);
+      const weeklyDelta = Number(document.getElementById("friendDelta").value) || 0;
+
+      friendsData.push({
+        id: `f_${Date.now()}`,
+        handle,
+        party: activeParty === "all" ? "late-night" : activeParty,
+        weeklyDelta,
+        valAdr,
+        valHs: 22,
+        valKast: 71,
+        siegeKd,
+        siegeHs: 40,
+        siegeWin: 52,
+        pureAim,
+        archetype: pureAim >= 82 ? "Entry Fragger" : "All-Rounder"
+      });
+      persistState();
+      e.target.reset();
+      renderSocial(calculateProfile(statsData));
+      showToast(`Added ${handle} to squad`);
+    });
+
+    document.getElementById("friendsRoster").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-friend]");
+      if (!btn) return;
+      friendsData = friendsData.filter((f) => f.id !== btn.dataset.removeFriend);
+      persistState();
+      renderSocial(calculateProfile(statsData));
+      showToast("Removed squadmate");
+    });
+
+    document.getElementById("compareSelect").addEventListener("change", () => {
+      renderSocial(calculateProfile(statsData));
+    });
+
+    // Editor Modal
+    const modal = document.getElementById("editorModal");
+    function openEditor() {
+      document.getElementById("edHandle").value = statsData.player.handle;
+      document.getElementById("edReps").value = statsData.player.weeklyReps;
+      document.getElementById("edDelta").value = statsData.player.weeklyDelta;
+      document.getElementById("edValAdr").value = statsData.valorant.adr;
+      document.getElementById("edValHs").value = statsData.valorant.headshotPct;
+      document.getElementById("edValKast").value = statsData.valorant.kastPct;
+      document.getElementById("edSiegeKd").value = statsData.siege.kd;
+      document.getElementById("edSiegeHs").value = statsData.siege.headshotPct;
+      document.getElementById("edSiegeWin").value = statsData.siege.winPct;
+      document.getElementById("edKStatic").value = statsData.kovaaks.percentiles.staticClicking;
+      document.getElementById("edKSmooth").value = statsData.kovaaks.percentiles.smoothTracking;
+      document.getElementById("edKSwitch").value = statsData.kovaaks.percentiles.switching;
+      document.getElementById("edBannerVal").value = statsData.banners.valorant || "";
+      document.getElementById("edBannerSiege").value = statsData.banners.siege || "";
+      document.getElementById("edBannerKovaaks").value = statsData.banners.kovaaks || "";
+      document.getElementById("jsonPreview").value = JSON.stringify(statsData, null, 2);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+    function closeEditor() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("btnOpenEditor").addEventListener("click", openEditor);
+    document.getElementById("btnCloseEditor").addEventListener("click", closeEditor);
+    document.getElementById("btnCancelEditor").addEventListener("click", closeEditor);
+
+    document.getElementById("btnSaveEditor").addEventListener("click", () => {
+      statsData.player.handle = document.getElementById("edHandle").value.trim() || "JustaKooli";
+      statsData.player.weeklyReps = Number(document.getElementById("edReps").value) || 0;
+      statsData.player.weeklyDelta = Number(document.getElementById("edDelta").value) || 0;
+      statsData.valorant.adr = Number(document.getElementById("edValAdr").value) || 130;
+      statsData.valorant.headshotPct = Number(document.getElementById("edValHs").value) || 20;
+      statsData.valorant.kastPct = Number(document.getElementById("edValKast").value) || 68;
+      statsData.siege.kd = Number(document.getElementById("edSiegeKd").value) || 1.0;
+      statsData.siege.headshotPct = Number(document.getElementById("edSiegeHs").value) || 38;
+      statsData.siege.winPct = Number(document.getElementById("edSiegeWin").value) || 50;
+      statsData.kovaaks.percentiles.staticClicking = clamp(Number(document.getElementById("edKStatic").value));
+      statsData.kovaaks.percentiles.smoothTracking = clamp(Number(document.getElementById("edKSmooth").value));
+      statsData.kovaaks.percentiles.switching = clamp(Number(document.getElementById("edKSwitch").value));
+      statsData.banners.valorant = document.getElementById("edBannerVal").value.trim();
+      statsData.banners.siege = document.getElementById("edBannerSiege").value.trim();
+      statsData.banners.kovaaks = document.getElementById("edBannerKovaaks").value.trim();
+
+      persistState();
+      renderAll();
+      closeEditor();
+      showToast("Stats saved & recalculated");
+    });
+
+    document.getElementById("btnCopyJson").addEventListener("click", () => {
+      const ta = document.getElementById("jsonPreview");
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("JSON copied to clipboard");
+      } catch {
+        showToast("Select and copy manually");
+      }
+    });
+
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY_STATS);
+      localStorage.removeItem(STORAGE_KEY_FRIENDS);
+      statsData = structuredClone(DEFAULT_STATS);
+      friendsData = structuredClone(DEFAULT_FRIENDS);
+      renderAll();
+      showToast("Reset to default stats & squad");
+    });
+
+    // Boot
+    (async function boot() {
+      await loadInitialState();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
