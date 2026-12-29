@@ -1,0 +1,38 @@
+{
+  "player": {
+    "handle": "JustaKooli",
+    "weeklyReps": 14,
+    "weeklyGoal": 20
+  },
+  "valorant": {
+    "rank": "Platinum 2",
+    "matches": 48,
+    "headshotPct": 24.5,
+    "firstBloodPct": 13.0,
+    "adr": 148,
+    "kastPct": 72.5,
+    "clutchPct": 16.0,
+    "acsConsistency": 78
+  },
+  "siege": {
+    "rank": "Gold 1",
+    "matches": 32,
+    "headshotPct": 44.0,
+    "kd": 1.18,
+    "killsPerMatch": 5.4,
+    "winPct": 53.5,
+    "kostPct": 68.0,
+    "matchConsistency": 71
+  },
+  "kovaaks": {
+    "benchmark": "Voltaic S5",
+    "rank": "Platinum",
+    "percentiles": {
+      "staticClicking": 78,
+      "dynamicClicking": 72,
+      "smoothTracking": 81,
+      "reactivityTracking": 74,
+      "switching": 76
+    }
+  }
+}

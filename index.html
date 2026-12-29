@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UKDTracker — Universal Stat Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131823;
+      --border: #232b3b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --good: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 24px; margin-bottom: 18px;
+    }
+    .brand { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+    .handle { font-size: 28px; font-weight: 800; margin-top: 2px; }
+    .badge {
+      display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: rgba(56,189,248,0.14); color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.3);
+    }
+    .hero-stats { display: flex; gap: 20px; align-items: center; }
+    .level-box { text-align: center; }
+    .level-num {
+      font-size: 40px; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .level-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+    .ring-wrap {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: conic-gradient(var(--good) 0deg, var(--border) 0deg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring-inner {
+      width: 54px; height: 54px; border-radius: 50%; background: var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px;
+    }
+    .tab.active { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .card h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 14px; }
+    .bar-row { margin-bottom: 14px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .bar-track { height: 10px; background: #1e2636; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .pure-aim-score { font-size: 46px; font-weight: 900; color: var(--accent2); line-height: 1; }
+    .gap-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.28);
+      font-size: 13px; line-height: 1.45;
+    }
+    .gap-title { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 8px; }
+    .mini-stat {
+      background: #0f141e; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .mini-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .mini-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .hidden { display: none; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand">UKDTracker • Universal Stat Tracker</div>
+        <div class="handle" id="handle">Loading...</div>
+        <div class="badge" id="archetype">—</div>
+      </div>
+      <div class="hero-stats">
+        <div class="level-box">
+          <div class="level-num" id="overallLevel">--</div>
+          <div class="level-label">Overall Level</div>
+        </div>
+        <div class="ring-wrap" id="ringWrap" title="Weekly Focused Reps">
+          <div class="ring-inner">
+            <span id="ringText">0/20</span>
+            <span style="font-size:9px;color:var(--muted);">REPS</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="valorant">Valorant</button>
+      <button class="tab" data-tab="siege">R6 Siege</button>
+      <button class="tab" data-tab="kovaaks">KovaaK's (Pure Aim)</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="grid">
+      <div class="card">
+        <h2>Cross-Game Skill Radar</h2>
+        <canvas id="radarChart" height="250"></canvas>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="card">
+          <h2>Universal Pillars</h2>
+          <div id="pillarBars"></div>
+        </div>
+        <div class="card">
+          <h2>Pure Aim Sector (KovaaK's)</h2>
+          <div style="display:flex;align-items:baseline;gap:10px;">
+            <div class="pure-aim-score" id="pureAimScore">--</div>
+            <div style="color:var(--muted);font-size:13px;" id="kovaaksRank">—</div>
+          </div>
+          <div class="gap-box">
+            <div class="gap-title" id="gapLabel">—</div>
+            <div style="color:var(--muted);" id="gapAdvice">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VALORANT -->
+    <div id="tab-valorant" class="card hidden">
+      <h2>Valorant Breakdown</h2>
+      <div class="stat-grid" id="valorantStats"></div>
+    </div>
+
+    <!-- SIEGE -->
+    <div id="tab-siege" class="card hidden">
+      <h2>Rainbow Six Siege Breakdown</h2>
+      <div class="stat-grid" id="siegeStats"></div>
+    </div>
+
+    <!-- KOVAAKS -->
+    <div id="tab-kovaaks" class="card hidden">
+      <h2>KovaaK's Pure Aim Percentiles</h2>
+      <div id="kovaaksBars"></div>
+    </div>
+
+    <footer>Built on GitHub Pages • Edit <code>stats.json</code> to update your numbers</footer>
+  </div>
+
+  <script src="scoring.js"></script>
+  <script>
+    let radarChart;
+
+    function renderBars(containerId, items) {
+      document.getElementById(containerId).innerHTML = items.map(item => `
+        <div class="bar-row">
+          <div class="bar-head"><span>${item.label}</span><span>${item.value} / 100</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${item.value}%"></div></div>
+        </div>
+      `).join('');
+    }
+
+    function renderMiniStats(containerId, items) {
+      document.getElementById(containerId).innerHTML = items.map(i => `
+        <div class="mini-stat">
+          <div class="mini-label">${i.label}</div>
+          <div class="mini-val">${i.value}</div>
+        </div>
+      `).join('');
+    }
+
+    async function init() {
+      const res = await fetch('stats.json');
+      const data = await res.json();
+      const profile = calculateProfile(data);
+
+      document.getElementById('handle').textContent = data.player.handle;
+      document.getElementById('archetype').textContent = profile.archetype;
+      document.getElementById('overallLevel').textContent = profile.overallLevel;
+      document.getElementById('pureAimScore').textContent = profile.pureAim;
+      document.getElementById('kovaaksRank').textContent = `${data.kovaaks.benchmark} • ${data.kovaaks.rank}`;
+      document.getElementById('gapLabel').textContent = `${profile.gapLabel} (${profile.gap >= 0 ? '+' : ''}${profile.gap} vs In-Game)`;
+      document.getElementById('gapAdvice').textContent = profile.gapAdvice;
+
+      // Weekly consistency ring
+      const pct = Math.min(1, data.player.weeklyReps / data.player.weeklyGoal);
+      document.getElementById('ringWrap').style.background =
+        `conic-gradient(var(--good) ${pct * 360}deg, var(--border) ${pct * 360}deg)`;
+      document.getElementById('ringText').textContent = `${data.player.weeklyReps}/${data.player.weeklyGoal}`;
+
+      renderBars('pillarBars', [
+        { label: 'Mechanics / Aim', value: profile.pillars.mechanics },
+        { label: 'Game Sense', value: profile.pillars.gameSense },
+        { label: 'Consistency', value: profile.pillars.consistency },
+        { label: 'Impact', value: profile.pillars.impact }
+      ]);
+
+      // Radar chart comparing blended vs Valorant vs Siege
+      const ctx = document.getElementById('radarChart').getContext('2d');
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Mechanics', 'Game Sense', 'Consistency', 'Impact'],
+          datasets: [
+            {
+              label: 'Overall',
+              data: [profile.pillars.mechanics, profile.pillars.gameSense, profile.pillars.consistency, profile.pillars.impact],
+              backgroundColor: 'rgba(56,189,248,0.22)',
+              borderColor: '#38bdf8',
+              borderWidth: 2
+            },
+            {
+              label: 'Valorant',
+              data: [profile.games.valorant.mechanics, profile.games.valorant.gameSense, profile.games.valorant.consistency, profile.games.valorant.impact],
+              backgroundColor: 'rgba(244,63,94,0.08)',
+              borderColor: '#f43f5e',
+              borderWidth: 1.5
+            },
+            {
+              label: 'R6 Siege',
+              data: [profile.games.siege.mechanics, profile.games.siege.gameSense, profile.games.siege.consistency, profile.games.siege.impact],
+              backgroundColor: 'rgba(168,85,247,0.08)',
+              borderColor: '#a855f7',
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          scales: {
+            r: {
+              min: 0, max: 100,
+              grid: { color: '#232b3b' },
+              angleLines: { color: '#232b3b' },
+              pointLabels: { color: '#cbd5e1', font: { size: 12 } },
+              ticks: { display: false }
+            }
+          },
+          plugins: { legend: { labels: { color: '#cbd5e1' } } }
+        }
+      });
+
+      renderMiniStats('valorantStats', [
+        { label: 'Rank', value: data.valorant.rank },
+        { label: 'Matches', value: data.valorant.matches },
+        { label: 'Headshot %', value: data.valorant.headshotPct + '%' },
+        { label: 'First Blood %', value: data.valorant.firstBloodPct + '%' },
+        { label: 'ADR', value: data.valorant.adr },
+        { label: 'KAST %', value: data.valorant.kastPct + '%' }
+      ]);
+
+      renderMiniStats('siegeStats', [
+        { label: 'Rank', value: data.siege.rank },
+        { label: 'Matches', value: data.siege.matches },
+        { label: 'Headshot %', value: data.siege.headshotPct + '%' },
+        { label: 'K/D Ratio', value: data.siege.kd },
+        { label: 'Win %', value: data.siege.winPct + '%' },
+        { label: 'KOST %', value: data.siege.kostPct + '%' }
+      ]);
+
+      renderBars('kovaaksBars', [
+        { label: 'Static Clicking', value: data.kovaaks.percentiles.staticClicking },
+        { label: 'Dynamic Clicking', value: data.kovaaks.percentiles.dynamicClicking },
+        { label: 'Smooth Tracking', value: data.kovaaks.percentiles.smoothTracking },
+        { label: 'Reactivity Tracking', value: data.kovaaks.percentiles.reactivityTracking },
+        { label: 'Switching', value: data.kovaaks.percentiles.switching }
+      ]);
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['overview', 'valorant', 'siege', 'kovaaks'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>
