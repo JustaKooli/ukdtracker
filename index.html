@@ -45,9 +45,7 @@
 
     .steam-banner-layer {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 440px;
       pointer-events: none;
       z-index: 0;
@@ -61,9 +59,7 @@
     .steam-banner-layer.has-banner { opacity: 0.6; }
     .steam-banner-tint {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 440px;
       pointer-events: none;
       z-index: 0;
@@ -75,14 +71,8 @@
     .main-area { position: relative; z-index: 1; max-width: 1380px; margin: 0 auto; padding: 20px 24px 64px; min-width: 0; }
 
     .top-utility {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap; position: relative; z-index: 40;
     }
     .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand-mark { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.4px; font-size: 15px; }
@@ -92,42 +82,17 @@
       box-shadow: 0 0 12px rgba(56,189,248,0.65);
     }
 
-    /* Top Search Bar */
-    .top-search-wrap {
-      position: relative;
-      flex: 1 1 260px;
-      max-width: 440px;
-      min-width: 200px;
-    }
+    .top-search-wrap { position: relative; flex: 1 1 260px; max-width: 440px; min-width: 200px; }
     .top-search-input {
-      width: 100%;
-      background: rgba(15, 20, 30, 0.88);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      outline: none;
-      backdrop-filter: blur(8px);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      width: 100%; background: rgba(15, 20, 30, 0.88); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 12.5px;
+      outline: none; backdrop-filter: blur(8px);
     }
-    .top-search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
-    }
+    .top-search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16); }
     .top-search-results {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      background: rgba(11, 16, 25, 0.98);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 6px;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 140;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: rgba(11, 16, 25, 0.98); border: 1px solid #334155; border-radius: 12px;
+      padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 140;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
     }
     .top-search-results.open { display: flex; }
@@ -135,16 +100,9 @@
     .util-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: relative; }
 
     .btn {
-      background: rgba(19,25,36,0.88);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-transform: lowercase;
+      background: rgba(19,25,36,0.88); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; text-transform: lowercase;
     }
     .btn:hover { background: var(--card-hover); border-color: #36455f; }
     .btn-primary { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.5); color: #7dd3fc; }
@@ -166,23 +124,14 @@
       background: linear-gradient(135deg, rgba(19,25,36,0.72), rgba(13,18,28,0.82));
       backdrop-filter: blur(12px);
       border: 1px solid rgba(148,163,184,0.18);
-      border-radius: 18px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      border-radius: 18px; padding: 18px 20px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
     }
     .hero-left { display: flex; align-items: center; gap: 16px; min-width: 260px; }
 
     .avatar-btn {
-      width: 96px;
-      height: 96px;
-      border-radius: 18px;
-      border: 1px solid rgba(148,163,184,0.28);
-      background: rgba(15,20,30,0.9);
+      width: 96px; height: 96px; border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.28); background: rgba(15,20,30,0.9);
       display: flex; align-items: center; justify-content: center;
       font-size: 30px; color: var(--muted); cursor: pointer;
       position: relative; overflow: hidden; flex-shrink: 0;
@@ -196,8 +145,7 @@
       font-size: 9.5px; font-weight: 700; text-transform: lowercase;
       padding: 2px 0; opacity: 0; transition: opacity 0.15s; text-align: center;
     }
-    .avatar-btn:hover .avatar-hint,
-    body.customize-mode .avatar-hint { opacity: 1; }
+    .avatar-btn:hover .avatar-hint, body.customize-mode .avatar-hint { opacity: 1; }
     body.customize-mode .avatar-btn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
 
     .hero-handle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -214,27 +162,16 @@
     }
     .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; text-transform: lowercase; }
 
-    /* Temporary Customize Drawer */
     .customize-drawer {
-      display: none;
-      background: rgba(13, 19, 30, 0.96);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      display: none; background: rgba(13, 19, 30, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 16px;
     }
     body.customize-mode .customize-drawer { display: block; }
     body.customize-mode .non-custom-section { display: none !important; }
-
-    .customize-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
+    .customize-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
     .file-status { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: lowercase; }
 
-    /* Hero Metrics */
     .hero-metrics {
       display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
       background: rgba(8,11,16,0.62); border: 1px solid var(--border);
@@ -268,8 +205,7 @@
       box-shadow: 0 18px 40px rgba(0,0,0,0.65); z-index: 60;
       opacity: 0; pointer-events: none; transform: translateY(-4px); transition: all 0.16s ease; text-align: left;
     }
-    .playtime-trigger:hover .playtime-tooltip,
-    .playtime-trigger:focus-within .playtime-tooltip { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .playtime-trigger:hover .playtime-tooltip, .playtime-trigger:focus-within .playtime-tooltip { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .tt-title { font-size: 10.5px; text-transform: lowercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
     .tt-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .tt-row:last-child { border-bottom: none; padding-top: 6px; font-weight: 800; color: #c084fc; }
@@ -281,7 +217,7 @@
       border: 1px solid var(--border); padding: 8px 14px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 13.5px;
       text-transform: lowercase;
     }
-    .tab-btn.logo-tab { padding: 6px; width: 52px; height: 52px; justify-content: center; position: relative; }
+    .tab-btn.logo-tab { padding: 6px; width: 52px; height: 52px; justify-content: center; }
     .tab-btn svg { display: block; width: 36px; height: 36px; border-radius: 7px; }
     .tab-btn.active { background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(168,85,247,0.16)); color: #fff; border-color: var(--accent); }
 
@@ -289,7 +225,6 @@
     .banner-val { background: linear-gradient(110deg, rgba(255,70,85,0.22), rgba(19,25,36,0.96) 65%); }
     .banner-r6 { background: linear-gradient(110deg, rgba(245,158,11,0.20), rgba(19,25,36,0.96) 65%); }
     .banner-kvk { background: linear-gradient(110deg, rgba(168,85,247,0.24), rgba(19,25,36,0.96) 65%); }
-    .banner-left { display: flex; align-items: center; gap: 14px; }
     .banner-title { font-size: 22px; font-weight: 800; }
     .banner-sub { font-size: 13px; color: var(--muted); text-transform: lowercase; }
     .banner-pill { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: rgba(8,11,16,0.65); border: 1px solid rgba(255,255,255,0.14); }
@@ -297,13 +232,15 @@
     .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .card { background: linear-gradient(180deg, rgba(20,27,40,0.90), rgba(15,20,30,0.95)); border: 1px solid var(--border); border-radius: 15px; padding: 18px 20px; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .card { background: linear-gradient(180deg, rgba(20,27,40,0.90), rgba(15,20,30,0.95)); border: 1px solid var(--border); border-radius: 15px; padding: 18px 20px; margin-bottom: 16px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .card-title { font-size: 12.5px; text-transform: lowercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; }
     .card-meta { font-size: 12px; color: var(--muted); text-transform: lowercase; }
 
     .stat-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 900px) { .stat-grid-4 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .stat-grid-3 { grid-template-columns: repeat(2, 1fr); } }
 
     .mini-stat { background: var(--bg-elevated); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 13px; }
@@ -313,6 +250,7 @@
     .mini-val.purple { color: #c084fc; }
     .mini-val.good { color: var(--good); }
     .mini-val.warn { color: var(--warn); }
+    .mini-val.bad { color: var(--danger); }
     .mini-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; text-transform: lowercase; }
 
     .aim-archetype-banner {
@@ -325,7 +263,7 @@
 
     .bar-row { margin-bottom: 12px; }
     .bar-row:last-child { margin-bottom: 0; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; text-transform: lowercase; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; text-transform: lowercase; gap: 8px; }
     .bar-track { height: 9px; background: #1c2536; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-purple)); }
 
@@ -333,6 +271,80 @@
     .gap-title { font-weight: 700; margin-bottom: 3px; text-transform: lowercase; }
     .gap-desc { color: #cbd5e1; text-transform: lowercase; }
     .hidden { display: none !important; }
+
+    /* ---------- RECENT MATCHES & HOVER TOOLTIPS ---------- */
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--bg-elevated); color: var(--muted); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-transform: lowercase;
+    }
+    .pill-btn.active { color: #fff; border-color: var(--accent); background: rgba(56,189,248,0.16); }
+
+    .matches-list { display: flex; flex-direction: column; gap: 8px; }
+    .match-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 92px 1.2fr 0.8fr 0.8fr 0.9fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    @media (max-width: 820px) { .match-row { grid-template-columns: 1fr 1fr; } }
+    .match-row:hover { border-color: rgba(56,189,248,0.45); background: #141c2b; z-index: 25; }
+    .match-game-tag {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 7px; text-transform: lowercase; width: fit-content;
+    }
+    .tag-val { background: rgba(255,70,85,0.16); color: #fda4af; border: 1px solid rgba(255,70,85,0.35); }
+    .tag-r6 { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .match-title { font-weight: 700; font-size: 13.5px; }
+    .match-sub { font-size: 11.5px; color: var(--muted); text-transform: lowercase; }
+    .match-result-win { color: var(--good); font-weight: 800; font-size: 12.5px; text-transform: lowercase; }
+    .match-result-loss { color: var(--danger); font-weight: 800; font-size: 12.5px; text-transform: lowercase; }
+
+    .lobby-badge {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: lowercase;
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .lobby-soft { background: rgba(34,197,94,0.12); color: #86efac; border-color: rgba(34,197,94,0.35); }
+    .lobby-even { background: rgba(56,189,248,0.12); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
+    .lobby-hard { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.38); }
+
+    .match-hover-card {
+      display: none;
+      position: absolute;
+      right: 12px;
+      top: calc(100% + 6px);
+      width: 310px;
+      background: #0b1019;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      z-index: 90;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.75);
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .match-row:hover .match-hover-card { display: block; }
+    .mh-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+    .mh-item { background: rgba(19,25,36,0.9); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-soft); }
+    .mh-k { font-size: 10px; color: var(--muted); text-transform: lowercase; }
+    .mh-v { font-weight: 800; font-size: 13px; margin-top: 1px; }
+
+    /* ---------- KOVAAK'S SCENARIO RECEIPTS ---------- */
+    .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .scenario-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-soft);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .scenario-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .scenario-name { font-weight: 800; font-size: 13.5px; }
+    .scenario-pct { font-weight: 800; font-size: 13px; color: #c084fc; }
+    .scenario-avg { font-size: 12px; color: var(--muted); margin-top: 3px; text-transform: lowercase; }
 
     /* Social Dropdown */
     .social-dropdown {
@@ -345,7 +357,6 @@
     .sidebar-head { display: flex; justify-content: space-between; align-items: center; }
     .sidebar-title { font-size: 13px; font-weight: 800; text-transform: lowercase; letter-spacing: 0.4px; }
     .sidebar-close { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
-
     .search-box { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 13px; }
     .helper-hint { font-size: 11px; color: var(--muted); margin-top: 6px; text-transform: lowercase; }
     .player-list { display: flex; flex-direction: column; gap: 7px; }
@@ -392,13 +403,7 @@
         </div>
 
         <div class="top-search-wrap" id="topSearchWrap">
-          <input
-            type="text"
-            class="top-search-input"
-            id="topSearchInput"
-            placeholder="search players (e.g. KaiVlr, flick)..."
-            autocomplete="off"
-          />
+          <input type="text" class="top-search-input" id="topSearchInput" placeholder="search players (e.g. KaiVlr, flick)..." autocomplete="off" />
           <div class="top-search-results" id="topSearchResults"></div>
         </div>
 
@@ -464,7 +469,7 @@
         </div>
       </section>
 
-      <!-- TEMPORARY CUSTOMIZE VIEW -->
+      <!-- CUSTOMIZE DRAWER -->
       <section class="customize-drawer" id="customizeDrawer">
         <div class="card-header" style="margin-bottom:6px;">
           <div class="card-title" style="color:#7dd3fc;">customize profile &amp; steam top fade banner</div>
@@ -517,7 +522,7 @@
 
         <section id="tab-overview">
           <div class="grid-2">
-            <div class="card">
+            <div class="card" style="margin-bottom:0;">
               <div class="card-header"><div class="card-title">overall stats</div><div class="card-meta" id="totalMatchesMeta">0 matches logged</div></div>
               <div class="stat-grid-2">
                 <div class="mini-stat"><div class="mini-label">blended headshot %</div><div class="mini-val accent" id="ovBlendedHS">--%</div><div class="mini-sub">weighted val + siege</div></div>
@@ -526,7 +531,7 @@
                 <div class="mini-stat"><div class="mini-label">weekly delta</div><div class="mini-val warn" id="ovWeeklyDelta">+0.0</div><div class="mini-sub">local leaderboard pace</div></div>
               </div>
             </div>
-            <div class="card">
+            <div class="card" style="margin-bottom:0;">
               <div class="card-header"><div class="card-title">pure aim sector (kovaak's)</div><div class="card-meta" id="kvkRankBadge">Voltaic S5</div></div>
               <div style="display:flex;align-items:baseline;gap:12px;">
                 <div style="font-size:46px;font-weight:900;color:#c084fc;line-height:1;" id="ovPureAim">--</div>
@@ -536,13 +541,13 @@
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="card" style="margin-bottom:0;">
               <div class="card-header"><div class="card-title">cross-game skill radar</div><div class="card-meta">overall vs. valorant vs. r6 siege</div></div>
               <canvas id="radarChart" height="230"></canvas>
             </div>
-            <div class="card">
-              <div class="card-header"><div class="card-title">cross-game aim &amp; style profile</div><div class="card-meta">combined val + r6 + kovaak's</div></div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header"><div class="card-title">cross-game aim &amp; style profile</div><div class="card-meta">receipt-backed from scenarios</div></div>
               <div class="aim-archetype-banner">
                 <div><div class="mini-label">aim style archetype</div><div class="aim-type-name" id="aimStyleName">—</div><div class="aim-type-desc" id="aimStyleDesc">—</div></div>
                 <span class="archetype-pill" id="aimStyleTag">—</span>
@@ -556,6 +561,58 @@
             </div>
           </div>
 
+          <!-- IN-DEPTH CROSS-GAME TRANSFER + LOBBY COMP CONTEXT -->
+          <div class="card" style="margin-top:16px;">
+            <div class="card-header">
+              <div class="card-title">transferable depth &amp; enemy lobby comp</div>
+              <div class="card-meta">stat-averaged opponent baseline (not just rank)</div>
+            </div>
+            <div class="stat-grid-4">
+              <div class="mini-stat">
+                <div class="mini-label">kills per round (kpr)</div>
+                <div class="mini-val accent" id="ovKpr">--</div>
+                <div class="mini-sub" id="ovKprSplit">val vs siege</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-label">avg enemy comp score</div>
+                <div class="mini-val" id="ovEnemyComp">--</div>
+                <div class="mini-sub" id="ovEnemyCompSub">from recent lobbies</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-label">comp delta vs you</div>
+                <div class="mini-val" id="ovCompDelta">--</div>
+                <div class="mini-sub" id="ovCompLabel">context check</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-label">weakest kovaak's receipt</div>
+                <div class="mini-val purple" id="ovWeakScenario" style="font-size:16px;">--</div>
+                <div class="mini-sub" id="ovWeakScenarioSub">lowest percentile</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT MATCHES (VAL + SIEGE) WITH HOVER BREAKDOWN -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">recent matches (valorant &amp; siege)</div>
+              <div class="filter-pills" id="matchFilterPills">
+                <button type="button" class="pill-btn active" data-filter="all">all</button>
+                <button type="button" class="pill-btn" data-filter="valorant">valorant</button>
+                <button type="button" class="pill-btn" data-filter="siege">siege</button>
+              </div>
+            </div>
+            <div class="matches-list" id="recentMatchesList"></div>
+          </div>
+
+          <!-- KOVAAK'S SCENARIO BENCHMARKS -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">kovaak's scenario averages &amp; percentiles</div>
+              <div class="card-meta">placeholder benchmarks until api/import hookup</div>
+            </div>
+            <div class="scenario-grid" id="scenarioGrid"></div>
+          </div>
+
           <div class="card">
             <div class="card-header"><div class="card-title">universal skill pillars (detailed)</div><div class="card-meta">harder curve • playtime-weighted confidence</div></div>
             <div id="pillarBars"></div>
@@ -563,18 +620,19 @@
         </section>
 
         <section id="tab-valorant" class="hidden">
-          <div class="game-banner banner-val"><div class="banner-left"><div><div class="banner-title">Valorant</div><div class="banner-sub" id="valBannerSub">—</div></div></div><div class="banner-pill" id="valBannerRank">—</div></div>
+          <div class="game-banner banner-val"><div><div class="banner-title">Valorant</div><div class="banner-sub" id="valBannerSub">—</div></div><div class="banner-pill" id="valBannerRank">—</div></div>
           <div class="card"><div class="card-header"><div class="card-title">valorant combat metrics</div></div><div class="stat-grid-3" id="valStatsGrid"></div></div>
         </section>
 
         <section id="tab-siege" class="hidden">
-          <div class="game-banner banner-r6"><div class="banner-left"><div><div class="banner-title">Rainbow Six Siege</div><div class="banner-sub" id="r6BannerSub">—</div></div></div><div class="banner-pill" id="r6BannerRank">—</div></div>
+          <div class="game-banner banner-r6"><div><div class="banner-title">Rainbow Six Siege</div><div class="banner-sub" id="r6BannerSub">—</div></div><div class="banner-pill" id="r6BannerRank">—</div></div>
           <div class="card"><div class="card-header"><div class="card-title">siege tactical metrics</div></div><div class="stat-grid-3" id="r6StatsGrid"></div></div>
         </section>
 
         <section id="tab-kovaaks" class="hidden">
-          <div class="game-banner banner-kvk"><div class="banner-left"><div><div class="banner-title">KovaaK's — pure aim</div><div class="banner-sub" id="kvkBannerSub">—</div></div></div><div class="banner-pill" id="kvkBannerRank">—</div></div>
+          <div class="game-banner banner-kvk"><div><div class="banner-title">KovaaK's — pure aim</div><div class="banner-sub" id="kvkBannerSub">—</div></div><div class="banner-pill" id="kvkBannerRank">—</div></div>
           <div class="card"><div class="card-header"><div class="card-title">voltaic subcategory percentiles</div></div><div id="kvkBars"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">scenario receipts</div></div><div class="scenario-grid" id="kvkTabScenarios"></div></div>
         </section>
       </div>
 
@@ -653,7 +711,43 @@
       player: { handle: "JustaKooli", avatar: "", bannerDataUrl: "", topGameOverride: "auto", weeklyReps: 14, weeklyGoal: 20, weeklyDelta: 1.8 },
       valorant: { rank: "Platinum 2", main: "Jett", hours: 310, matches: 48, headshotPct: 24.5, firstBloodPct: 13.0, adr: 148, kastPct: 72.5, clutchPct: 16.0, winPct: 52.0, acsConsistency: 74 },
       siege: { rank: "Gold 1", main: "Ash / Mute", hours: 185, matches: 32, headshotPct: 44.0, kd: 1.18, killsPerMatch: 5.4, winPct: 53.5, kostPct: 68.0, matchConsistency: 68 },
-      kovaaks: { benchmark: "Voltaic S5", rank: "Platinum", main: "VT Smooth", hours: 62, percentiles: { staticClicking: 78, dynamicClicking: 72, smoothTracking: 81, reactivityTracking: 74, switching: 76 } }
+      kovaaks: {
+        benchmark: "Voltaic S5", rank: "Platinum", main: "VT Smooth", hours: 62,
+        percentiles: { staticClicking: 78, dynamicClicking: 72, smoothTracking: 81, reactivityTracking: 74, switching: 76 },
+        scenarios: [
+          { id: "1w6ts", name: "1w6ts micro (static)", category: "static", avgScore: 118.4, unit: "pts", percentile: 79 },
+          { id: "gridshot", name: "gridshot precision (dynamic)", category: "dynamic", avgScore: 94.2, unit: "k/m", percentile: 72 },
+          { id: "smooth", name: "slow smooth track", category: "smooth", avgScore: 83.6, unit: "acc %", percentile: 83 },
+          { id: "reactive", name: "strafe reactive track", category: "reactive", avgScore: 71.1, unit: "acc %", percentile: 73 },
+          { id: "switch", name: "target switch speed", category: "switching", avgScore: 68.5, unit: "kpm", percentile: 76 }
+        ]
+      },
+      recentMatches: [
+        {
+          id: "m1", game: "valorant", map: "Ascent", roleOrAgent: "Jett", result: "win", score: "13-9",
+          k: 22, d: 14, a: 5, rounds: 22, hsPct: 27.0,
+          extra: { adr: 164, fb: 4, kast: 77 },
+          enemyLobby: { avgHsPct: 21.5, avgKpr: 0.72, avgKd: 0.96 }
+        },
+        {
+          id: "m2", game: "siege", map: "Chalet", roleOrAgent: "Ash / Mute", result: "win", score: "7-5",
+          k: 9, d: 5, a: 3, rounds: 12, hsPct: 44.4,
+          extra: { kost: 75, rating: 1.28 },
+          enemyLobby: { avgHsPct: 37.0, avgKpr: 0.58, avgKd: 0.91 }
+        },
+        {
+          id: "m3", game: "valorant", map: "Haven", roleOrAgent: "Jett", result: "loss", score: "10-13",
+          k: 17, d: 18, a: 4, rounds: 23, hsPct: 22.0,
+          extra: { adr: 138, fb: 2, kast: 65 },
+          enemyLobby: { avgHsPct: 28.4, avgKpr: 0.89, avgKd: 1.18 }
+        },
+        {
+          id: "m4", game: "siege", map: "Oregon", roleOrAgent: "Mute", result: "loss", score: "6-8",
+          k: 6, d: 8, a: 4, rounds: 14, hsPct: 33.3,
+          extra: { kost: 64, rating: 0.94 },
+          enemyLobby: { avgHsPct: 48.5, avgKpr: 0.79, avgKd: 1.22 }
+        }
+      ]
     };
 
     const MOCK_PLAYERS = [
@@ -664,10 +758,10 @@
       { id: "sami", handle: "SamiKvk", avatar: "S", level: 55, delta: 1.9, tag: "all-rounder", pillars: { mechanics: 71, gameSense: 69, consistency: 70, impact: 66 } }
     ];
 
-    const STORAGE_KEY = "ukdtracker_state_v6";
+    const STORAGE_KEY = "ukdtracker_state_v7";
     const LB_KEY = "ukdtracker_local_lb_v1";
     let appState = null, localLbIds = JSON.parse(localStorage.getItem(LB_KEY) || '["kai","zay"]'), comparedPlayerId = null, radarChart = null, ctxTargetId = null;
-    let pendingAvatarDataUrl = "", pendingBannerDataUrl = "";
+    let pendingAvatarDataUrl = "", pendingBannerDataUrl = "", matchFilter = "all";
 
     const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(v)));
     const toPct = (v, mean, std) => clamp(50 + ((v - mean) / std) * 16.5);
@@ -675,16 +769,21 @@
     const playtimeMultiplier = h => Math.min(1.0, 0.55 + 0.45 * (1 - Math.exp(-h / 320)));
 
     function saveStateSafe() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch {
-        alert("image is a bit too large for browser storage — it still shows on this page, or try a smaller/compressed file.");
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); }
+      catch { alert("image is a bit too large for browser storage — it still shows on this page, or try a smaller file."); }
     }
 
     function getTopGame(d) {
       if (d.player?.topGameOverride && d.player.topGameOverride !== "auto") return d.player.topGameOverride;
       return [["valorant", +d.valorant.hours || 0], ["siege", +d.siege.hours || 0], ["kovaaks", +d.kovaaks.hours || 0]].sort((a, b) => b[1] - a[1])[0][0];
+    }
+
+    function lobbyCompScore(enemy, game) {
+      if (!enemy) return 50;
+      if (game === "siege") {
+        return clamp(0.45 * toPct(enemy.avgHsPct, 38, 10) + 0.35 * toPct(enemy.avgKpr * 12, 8.5, 2.2) + 0.20 * toPct(enemy.avgKd, 1.0, 0.25));
+      }
+      return clamp(0.45 * toPct(enemy.avgHsPct, 20, 6) + 0.35 * toPct(enemy.avgKpr * 100, 75, 16) + 0.20 * toPct(enemy.avgKd, 1.0, 0.22));
     }
 
     function calculateProfile(data) {
@@ -703,23 +802,45 @@
       const totalHours = +((+v.hours || 0) + (+r.hours || 0) + (+k.hours || 0)).toFixed(1);
       const playFactor = playtimeMultiplier(totalHours);
       const overallLevel = clamp((Math.pow((0.30 * pillars.mechanics + 0.32 * pillars.gameSense + 0.22 * pillars.consistency + 0.16 * pillars.impact) / 100, 1.32) * 100) * playFactor);
-      const pureAim = harmonicMean(Object.values(k.percentiles));
+      const scenarios = k.scenarios || [];
+      const pureAim = scenarios.length ? harmonicMean(scenarios.map(s => s.percentile)) : harmonicMean(Object.values(k.percentiles));
       const combinedPercentile = clamp(0.42 * pillars.mechanics + 0.38 * pillars.gameSense + 0.20 * pureAim);
       const topPct = Math.max(1, 100 - combinedPercentile);
       const tier = overallLevel >= 82 ? "Radiant Eq." : overallLevel >= 72 ? "Immortal Eq." : overallLevel >= 62 ? "Ascendant Eq." : overallLevel >= 52 ? "Diamond Eq." : overallLevel >= 42 ? "Platinum Eq." : overallLevel >= 32 ? "Gold Eq." : "Silver Eq.";
+
       const p = k.percentiles;
       const flickIdx = clamp(0.40 * p.staticClicking + 0.30 * p.dynamicClicking + 0.30 * ((v.headshotPct * 2 + r.headshotPct) / 2));
       const trackIdx = clamp(0.55 * p.smoothTracking + 0.45 * p.reactivityTracking);
-      const aimStyle = flickIdx - trackIdx >= 5 ? { name: "flicky precision aimer", desc: "snappy first-shot acquisition.", tag: "flicky" } : trackIdx - flickIdx >= 5 ? { name: "smooth tracking aimer", desc: "steady micro-tracking lock.", tag: "smooth" } : { name: "balanced hybrid aim", desc: "even flick and tracking split.", tag: "hybrid" };
+
+      // Receipt-backed archetype from scenarios
+      const weakest = scenarios.slice().sort((a, b) => a.percentile - b.percentile)[0] || null;
+      const strongest = scenarios.slice().sort((a, b) => b.percentile - a.percentile)[0] || null;
+      const aimStyle = strongest && strongest.category === "smooth"
+        ? { name: "smooth-anchored tracker", desc: `led by ${strongest.name} (${strongest.percentile}th pct).`, tag: "smooth receipt" }
+        : strongest && (strongest.category === "static" || strongest.category === "dynamic")
+        ? { name: "click-led precision aimer", desc: `led by ${strongest.name} (${strongest.percentile}th pct).`, tag: "click receipt" }
+        : { name: "balanced hybrid aim", desc: "even scenario percentiles across categories.", tag: "hybrid receipt" };
+
       const gap = pureAim - pillars.mechanics;
       const archetype = pillars.mechanics - pillars.gameSense >= 8 ? "entry fragger" : pillars.gameSense - pillars.mechanics >= 8 ? "tactical igl" : pillars.consistency >= 78 ? "steady anchor" : "all-rounder";
       const blendedHS = +((v.headshotPct * v.matches + r.headshotPct * r.matches) / Math.max(1, v.matches + r.matches)).toFixed(1);
       const blendedWin = +((((v.winPct || 50) * v.matches) + (r.winPct * r.matches)) / Math.max(1, v.matches + r.matches)).toFixed(1);
+
+      // KPR across recent matches
+      const matches = data.recentMatches || [];
+      const totalKills = matches.reduce((s, m) => s + (+m.k || 0), 0);
+      const totalRounds = matches.reduce((s, m) => s + (+m.rounds || 0), 0);
+      const kpr = totalRounds ? (totalKills / totalRounds).toFixed(2) : "0.00";
+
+      const compScores = matches.map(m => lobbyCompScore(m.enemyLobby, m.game));
+      const avgEnemyComp = compScores.length ? clamp(compScores.reduce((a, b) => a + b, 0) / compScores.length) : 50;
+      const compDelta = avgEnemyComp - combinedPercentile;
+
       return {
         overallLevel, tier, topPct, combinedPercentile, totalHours, playFactor: playFactor.toFixed(2), archetype, pillars, pureAim,
         gapTitle: gap >= 8 ? `mechanical surplus (+${gap})` : gap <= -8 ? `high-iq carry (${gap})` : "balanced transfer",
         gapDesc: gap >= 8 ? "pure aim leads in-game impact." : gap <= -8 ? "game sense carries fights." : "aim transfers steadily.",
-        flickIdx, trackIdx, aimStyle, blendedHS, blendedWin, totalMatches: v.matches + r.matches,
+        flickIdx, trackIdx, aimStyle, weakest, blendedHS, blendedWin, totalMatches: v.matches + r.matches, kpr, avgEnemyComp, compDelta,
         games: { val: { mechanics: valMech, gameSense: valGS, consistency: v.acsConsistency || 70, impact: clamp(0.5 * toPct(v.adr, 130, 25) + 0.5 * toPct(v.winPct || 50, 50, 7)) }, r6: { mechanics: r6Mech, gameSense: r6GS, consistency: r.matchConsistency || 68, impact: clamp(0.5 * toPct(r.kd, 1.0, 0.25) + 0.5 * toPct(r.winPct, 50, 7)) } }
       };
     }
@@ -727,17 +848,65 @@
     function renderBars(id, items) { document.getElementById(id).innerHTML = items.map(i => `<div class="bar-row"><div class="bar-head"><span>${i.label}</span><span>${i.value} / 100</span></div><div class="bar-track"><div class="bar-fill" style="width:${i.value}%"></div></div></div>`).join(""); }
     function renderMiniGrid(id, items) { document.getElementById(id).innerHTML = items.map(i => `<div class="mini-stat"><div class="mini-label">${i.label}</div><div class="mini-val ${i.cls || ""}">${i.value}</div></div>`).join(""); }
 
+    function renderRecentMatches(myPct) {
+      const list = (appState.recentMatches || []).filter(m => matchFilter === "all" || m.game === matchFilter);
+      document.getElementById("recentMatchesList").innerHTML = list.map(m => {
+        const kpr = m.rounds ? (m.k / m.rounds).toFixed(2) : "0.00";
+        const comp = lobbyCompScore(m.enemyLobby, m.game);
+        const delta = comp - myPct;
+        const cls = delta <= -7 ? "lobby-soft" : delta >= 7 ? "lobby-hard" : "lobby-even";
+        const label = delta <= -7 ? `soft lobby (${delta})` : delta >= 7 ? `tough lobby (+${delta})` : `even lobby (${delta >= 0 ? "+" : ""}${delta})`;
+        return `
+          <div class="match-row">
+            <span class="match-game-tag ${m.game === "siege" ? "tag-r6" : "tag-val"}">${m.game === "siege" ? "r6 siege" : "valorant"}</span>
+            <div>
+              <div class="match-title">${m.map} • ${m.roleOrAgent}</div>
+              <div class="match-sub">score ${m.score} • ${m.rounds} rds</div>
+            </div>
+            <div>
+              <div class="${m.result === "win" ? "match-result-win" : "match-result-loss"}">${m.result}</div>
+              <div class="match-sub">${m.k}/${m.d}/${m.a}</div>
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:13.5px;">${kpr} kpr</div>
+              <div class="match-sub">${m.hsPct}% hs</div>
+            </div>
+            <div class="match-sub">enemy hs ${m.enemyLobby?.avgHsPct ?? "--"}%</div>
+            <span class="lobby-badge ${cls}">${label}</span>
+            <div class="match-hover-card">
+              <div style="font-weight:800;margin-bottom:4px;">${m.map} match receipts</div>
+              <div class="match-sub">enemy avg stat comp: ${comp}/100 (kd ${m.enemyLobby?.avgKd ?? "--"}, kpr ${m.enemyLobby?.avgKpr ?? "--"})</div>
+              <div class="mh-grid">
+                <div class="mh-item"><div class="mh-k">kpr</div><div class="mh-v">${kpr}</div></div>
+                <div class="mh-item"><div class="mh-k">headshot %</div><div class="mh-v">${m.hsPct}%</div></div>
+                <div class="mh-item"><div class="mh-k">${m.game === "siege" ? "kost %" : "adr"}</div><div class="mh-v">${m.game === "siege" ? (m.extra?.kost ?? "--") + "%" : (m.extra?.adr ?? "--")}</div></div>
+                <div class="mh-item"><div class="mh-k">${m.game === "siege" ? "rating" : "first bloods"}</div><div class="mh-v">${m.game === "siege" ? (m.extra?.rating ?? "--") : (m.extra?.fb ?? "--")}</div></div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderScenarios(scenarios) {
+      const html = (scenarios || []).map(s => `
+        <div class="scenario-card">
+          <div class="scenario-top">
+            <div class="scenario-name">${s.name}</div>
+            <div class="scenario-pct">top ${Math.max(1, 100 - s.percentile)}%</div>
+          </div>
+          <div class="scenario-avg">avg ${s.avgScore} ${s.unit} • ${s.percentile}th pct</div>
+          <div class="bar-track" style="margin-top:7px;"><div class="bar-fill" style="width:${s.percentile}%"></div></div>
+        </div>`).join("");
+      document.getElementById("scenarioGrid").innerHTML = html;
+      document.getElementById("kvkTabScenarios").innerHTML = html;
+    }
+
     function renderDashboard() {
       const d = appState, p = calculateProfile(d);
       const bannerEl = document.getElementById("steamBannerLayer");
       const bannerSrc = d.player.bannerDataUrl || d.player.bannerUrl || "";
-      if (bannerSrc) {
-        bannerEl.style.backgroundImage = `url("${bannerSrc.replace(/"/g, "")}")`;
-        bannerEl.classList.add("has-banner");
-      } else {
-        bannerEl.style.backgroundImage = "none";
-        bannerEl.classList.remove("has-banner");
-      }
+      if (bannerSrc) { bannerEl.style.backgroundImage = `url("${bannerSrc.replace(/"/g, "")}")`; bannerEl.classList.add("has-banner"); }
+      else { bannerEl.style.backgroundImage = "none"; bannerEl.classList.remove("has-banner"); }
 
       const avBtn = document.getElementById("avatarBtn");
       avBtn.innerHTML = d.player.avatar ? `<img src="${d.player.avatar}" alt="avatar" /><span class="avatar-hint">edit</span>` : `<span>?</span><span class="avatar-hint">edit</span>`;
@@ -781,6 +950,20 @@
       document.getElementById("statTrackIdx").textContent = p.trackIdx;
       document.getElementById("statWinRate").textContent = `${p.blendedWin}%`;
       document.getElementById("statSwitchIdx").textContent = `${d.kovaaks.percentiles.switching}%`;
+
+      document.getElementById("ovKpr").textContent = p.kpr;
+      document.getElementById("ovKprSplit").textContent = `val ${d.valorant.matches}m • r6 ${d.siege.matches}m`;
+      document.getElementById("ovEnemyComp").textContent = `${p.avgEnemyComp}/100`;
+      document.getElementById("ovEnemyCompSub").textContent = `vs your ${p.combinedPercentile}/100 baseline`;
+      const deltaEl = document.getElementById("ovCompDelta");
+      deltaEl.textContent = `${p.compDelta >= 0 ? "+" : ""}${p.compDelta}`;
+      deltaEl.className = `mini-val ${p.compDelta <= -7 ? "good" : p.compDelta >= 7 ? "bad" : "accent"}`;
+      document.getElementById("ovCompLabel").textContent = p.compDelta <= -7 ? "softer lobbies" : p.compDelta >= 7 ? "harder lobbies" : "even lobbies";
+      document.getElementById("ovWeakScenario").textContent = p.weakest ? p.weakest.name.split(" ")[0] : "--";
+      document.getElementById("ovWeakScenarioSub").textContent = p.weakest ? `${p.weakest.percentile}th pct` : "no data";
+
+      renderRecentMatches(p.combinedPercentile);
+      renderScenarios(d.kovaaks.scenarios);
 
       renderBars("pillarBars", [
         { label: "mechanics / aim", value: p.pillars.mechanics },
@@ -834,59 +1017,30 @@
       });
     }
 
+    // Match filters
+    document.querySelectorAll("#matchFilterPills .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        matchFilter = btn.dataset.filter;
+        document.querySelectorAll("#matchFilterPills .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderDashboard();
+      });
+    });
+
     // Top Search Popover
     const topSearchInput = document.getElementById("topSearchInput");
     const topSearchResults = document.getElementById("topSearchResults");
-
     function renderTopSearch() {
       const q = (topSearchInput.value || "").toLowerCase().trim();
-      if (!q) {
-        topSearchResults.classList.remove("open");
-        return;
-      }
-      const matches = MOCK_PLAYERS.filter(
-        pl => pl.handle.toLowerCase().includes(q) || pl.tag.toLowerCase().includes(q)
-      );
-      topSearchResults.innerHTML = matches.length
-        ? matches.map(pl => {
-            const inLB = localLbIds.includes(pl.id);
-            return `
-              <div class="player-row" data-search-id="${pl.id}">
-                <div class="p-left">
-                  <div class="p-avatar">${pl.avatar}</div>
-                  <div>
-                    <div class="p-name">${pl.handle}</div>
-                    <div class="p-tag">${pl.tag} • lv ${pl.level}</div>
-                  </div>
-                </div>
-                <button type="button" class="btn" data-lb-toggle="${pl.id}" style="padding:4px 8px;font-size:11px;">
-                  ${inLB ? "on board" : "+ board"}
-                </button>
-              </div>`;
-          }).join("")
-        : `<div class="helper-hint" style="padding:8px;">no players match "${q}"</div>`;
+      if (!q) { topSearchResults.classList.remove("open"); return; }
+      const matches = MOCK_PLAYERS.filter(pl => pl.handle.toLowerCase().includes(q) || pl.tag.toLowerCase().includes(q));
+      topSearchResults.innerHTML = matches.length ? matches.map(pl => {
+        const inLB = localLbIds.includes(pl.id);
+        return `<div class="player-row" data-search-id="${pl.id}"><div class="p-left"><div class="p-avatar">${pl.avatar}</div><div><div class="p-name">${pl.handle}</div><div class="p-tag">${pl.tag} • lv ${pl.level}</div></div></div><button type="button" class="btn" data-lb-toggle="${pl.id}" style="padding:4px 8px;font-size:11px;">${inLB ? "on board" : "+ board"}</button></div>`;
+      }).join("") : `<div class="helper-hint" style="padding:8px;">no players match "${q}"</div>`;
       topSearchResults.classList.add("open");
-
-      topSearchResults.querySelectorAll("[data-search-id]").forEach(row => {
-        row.addEventListener("click", e => {
-          if (e.target.closest("[data-lb-toggle]")) return;
-          comparedPlayerId = row.dataset.searchId;
-          topSearchResults.classList.remove("open");
-          renderDashboard();
-        });
-      });
-      topSearchResults.querySelectorAll("[data-lb-toggle]").forEach(btn => {
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          const id = btn.dataset.lbToggle;
-          localLbIds = localLbIds.includes(id) ? localLbIds.filter(x => x !== id) : [...localLbIds, id];
-          localStorage.setItem(LB_KEY, JSON.stringify(localLbIds));
-          renderDashboard();
-          renderTopSearch();
-        });
-      });
+      topSearchResults.querySelectorAll("[data-search-id]").forEach(row => row.addEventListener("click", e => { if (e.target.closest("[data-lb-toggle]")) return; comparedPlayerId = row.dataset.searchId; topSearchResults.classList.remove("open"); renderDashboard(); }));
+      topSearchResults.querySelectorAll("[data-lb-toggle]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); const id = btn.dataset.lbToggle; localLbIds = localLbIds.includes(id) ? localLbIds.filter(x => x !== id) : [...localLbIds, id]; localStorage.setItem(LB_KEY, JSON.stringify(localLbIds)); renderDashboard(); renderTopSearch(); }));
     }
-
     topSearchInput.addEventListener("input", renderTopSearch);
     topSearchInput.addEventListener("focus", renderTopSearch);
 
@@ -894,13 +1048,11 @@
     const setCustomizeMode = on => {
       document.body.classList.toggle("customize-mode", on);
       const btn = document.getElementById("customizeToggleBtn");
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-pressed", String(on));
+      btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", String(on));
       if (on) {
         pendingAvatarDataUrl = appState.player.avatar || "";
         pendingBannerDataUrl = appState.player.bannerDataUrl || appState.player.bannerUrl || "";
-        document.getElementById("custAvatarFile").value = "";
-        document.getElementById("custBannerFile").value = "";
+        document.getElementById("custAvatarFile").value = ""; document.getElementById("custBannerFile").value = "";
         document.getElementById("avatarFileStatus").textContent = pendingAvatarDataUrl ? "saved avatar loaded" : "no file selected";
         document.getElementById("bannerFileStatus").textContent = pendingBannerDataUrl ? "saved banner loaded" : "no file selected";
         const tg = getTopGame(appState);
@@ -911,55 +1063,28 @@
     document.getElementById("customizeToggleBtn").addEventListener("click", () => setCustomizeMode(!document.body.classList.contains("customize-mode")));
     document.getElementById("doneCustomizeBtn").addEventListener("click", () => setCustomizeMode(false));
     document.getElementById("avatarBtn").addEventListener("click", () => setCustomizeMode(true));
-
-    document.getElementById("custAvatarFile").addEventListener("change", e => {
-      const f = e.target.files[0]; if (!f) return;
-      document.getElementById("avatarFileStatus").textContent = f.name;
-      const r = new FileReader(); r.onload = () => { pendingAvatarDataUrl = r.result; }; r.readAsDataURL(f);
-    });
-    document.getElementById("custBannerFile").addEventListener("change", e => {
-      const f = e.target.files[0]; if (!f) return;
-      document.getElementById("bannerFileStatus").textContent = f.name;
-      const r = new FileReader(); r.onload = () => { pendingBannerDataUrl = r.result; }; r.readAsDataURL(f);
-    });
-
+    document.getElementById("custAvatarFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; document.getElementById("avatarFileStatus").textContent = f.name; const r = new FileReader(); r.onload = () => { pendingAvatarDataUrl = r.result; }; r.readAsDataURL(f); });
+    document.getElementById("custBannerFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; document.getElementById("bannerFileStatus").textContent = f.name; const r = new FileReader(); r.onload = () => { pendingBannerDataUrl = r.result; }; r.readAsDataURL(f); });
     document.getElementById("saveCustomizeBtn").addEventListener("click", () => {
-      appState.player.avatar = pendingAvatarDataUrl;
-      appState.player.bannerDataUrl = pendingBannerDataUrl;
-      appState.player.bannerUrl = "";
-      const override = document.getElementById("custTopGame").value;
-      appState.player.topGameOverride = override;
+      appState.player.avatar = pendingAvatarDataUrl; appState.player.bannerDataUrl = pendingBannerDataUrl; appState.player.bannerUrl = "";
+      const override = document.getElementById("custTopGame").value; appState.player.topGameOverride = override;
       const activeGame = override === "auto" ? getTopGame(appState) : override;
       const mainVal = document.getElementById("custMain").value.trim();
-      if (mainVal) {
-        if (activeGame === "siege") appState.siege.main = mainVal;
-        else if (activeGame === "kovaaks") appState.kovaaks.main = mainVal;
-        else appState.valorant.main = mainVal;
-      }
-      saveStateSafe();
-      setCustomizeMode(false);
-      renderDashboard();
+      if (mainVal) { if (activeGame === "siege") appState.siege.main = mainVal; else if (activeGame === "kovaaks") appState.kovaaks.main = mainVal; else appState.valorant.main = mainVal; }
+      saveStateSafe(); setCustomizeMode(false); renderDashboard();
     });
     document.getElementById("clearVisualsBtn").addEventListener("click", () => {
-      pendingAvatarDataUrl = "";
-      pendingBannerDataUrl = "";
-      document.getElementById("custAvatarFile").value = "";
-      document.getElementById("custBannerFile").value = "";
-      document.getElementById("avatarFileStatus").textContent = "no file selected";
-      document.getElementById("bannerFileStatus").textContent = "no file selected";
-      appState.player.avatar = "";
-      appState.player.bannerDataUrl = "";
-      appState.player.bannerUrl = "";
-      saveStateSafe();
-      renderDashboard();
+      pendingAvatarDataUrl = ""; pendingBannerDataUrl = "";
+      document.getElementById("custAvatarFile").value = ""; document.getElementById("custBannerFile").value = "";
+      document.getElementById("avatarFileStatus").textContent = "no file selected"; document.getElementById("bannerFileStatus").textContent = "no file selected";
+      appState.player.avatar = ""; appState.player.bannerDataUrl = ""; appState.player.bannerUrl = "";
+      saveStateSafe(); renderDashboard();
     });
 
     // Context + Dropdown + Tabs + Edit
     document.addEventListener("click", e => {
       document.getElementById("contextMenu").style.display = "none";
-      if (!document.getElementById("topSearchWrap").contains(e.target)) {
-        topSearchResults.classList.remove("open");
-      }
+      if (!document.getElementById("topSearchWrap").contains(e.target)) topSearchResults.classList.remove("open");
       const dd = document.getElementById("socialDropdown"), btn = document.getElementById("openSocialBtn");
       if (!dd.contains(e.target) && !btn.contains(e.target)) { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
     });
