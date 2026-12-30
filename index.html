@@ -25,7 +25,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
+    html, body { min-height: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
@@ -40,9 +40,11 @@
       position: relative;
     }
 
-    /* ---------- STEAM-STYLE 440PX TOP FADE BANNER ---------- */
+    /* ---------- APP SHELL & NON-STICKY STEAM TOP FADE BANNER ---------- */
+    .app-shell { position: relative; min-height: 100vh; }
+
     .steam-banner-layer {
-      position: fixed;
+      position: absolute;
       top: 0;
       left: 0;
       right: 0;
@@ -58,7 +60,7 @@
     }
     .steam-banner-layer.has-banner { opacity: 0.6; }
     .steam-banner-tint {
-      position: fixed;
+      position: absolute;
       top: 0;
       left: 0;
       right: 0;
@@ -70,9 +72,7 @@
       mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0) 100%);
     }
 
-    /* ---------- APP SHELL ---------- */
-    .app-shell { position: relative; z-index: 1; min-height: 100vh; }
-    .main-area { max-width: 1380px; margin: 0 auto; padding: 20px 24px 64px; min-width: 0; }
+    .main-area { position: relative; z-index: 1; max-width: 1380px; margin: 0 auto; padding: 20px 24px 64px; min-width: 0; }
 
     .top-utility {
       display: flex;
@@ -232,6 +232,7 @@
       gap: 12px;
       margin-top: 10px;
     }
+    .file-status { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: lowercase; }
 
     /* Hero Metrics */
     .hero-metrics {
@@ -375,10 +376,10 @@
   </style>
 </head>
 <body>
-  <div class="steam-banner-layer" id="steamBannerLayer"></div>
-  <div class="steam-banner-tint"></div>
-
   <div class="app-shell">
+    <div class="steam-banner-layer" id="steamBannerLayer"></div>
+    <div class="steam-banner-tint"></div>
+
     <main class="main-area">
       <div class="top-utility">
         <div class="brand-group">
@@ -473,10 +474,12 @@
           <div class="field">
             <label>profile picture file</label>
             <input type="file" id="custAvatarFile" accept="image/*" />
+            <div class="file-status" id="avatarFileStatus">no file selected</div>
           </div>
           <div class="field">
-            <label>steam banner image url (optional)</label>
-            <input type="url" id="custBannerUrl" placeholder="leave blank for ambient only" />
+            <label>steam banner file</label>
+            <input type="file" id="custBannerFile" accept="image/*" />
+            <div class="file-status" id="bannerFileStatus">no file selected</div>
           </div>
           <div class="field">
             <label>top game main</label>
@@ -647,7 +650,7 @@
 
   <script>
     const DEFAULT_STATS = {
-      player: { handle: "JustaKooli", avatar: "", bannerUrl: "", topGameOverride: "auto", weeklyReps: 14, weeklyGoal: 20, weeklyDelta: 1.8 },
+      player: { handle: "JustaKooli", avatar: "", bannerDataUrl: "", topGameOverride: "auto", weeklyReps: 14, weeklyGoal: 20, weeklyDelta: 1.8 },
       valorant: { rank: "Platinum 2", main: "Jett", hours: 310, matches: 48, headshotPct: 24.5, firstBloodPct: 13.0, adr: 148, kastPct: 72.5, clutchPct: 16.0, winPct: 52.0, acsConsistency: 74 },
       siege: { rank: "Gold 1", main: "Ash / Mute", hours: 185, matches: 32, headshotPct: 44.0, kd: 1.18, killsPerMatch: 5.4, winPct: 53.5, kostPct: 68.0, matchConsistency: 68 },
       kovaaks: { benchmark: "Voltaic S5", rank: "Platinum", main: "VT Smooth", hours: 62, percentiles: { staticClicking: 78, dynamicClicking: 72, smoothTracking: 81, reactivityTracking: 74, switching: 76 } }
@@ -661,14 +664,23 @@
       { id: "sami", handle: "SamiKvk", avatar: "S", level: 55, delta: 1.9, tag: "all-rounder", pillars: { mechanics: 71, gameSense: 69, consistency: 70, impact: 66 } }
     ];
 
-    const STORAGE_KEY = "ukdtracker_state_v5";
+    const STORAGE_KEY = "ukdtracker_state_v6";
     const LB_KEY = "ukdtracker_local_lb_v1";
-    let appState = null, localLbIds = JSON.parse(localStorage.getItem(LB_KEY) || '["kai","zay"]'), comparedPlayerId = null, radarChart = null, ctxTargetId = null, pendingAvatarDataUrl = "";
+    let appState = null, localLbIds = JSON.parse(localStorage.getItem(LB_KEY) || '["kai","zay"]'), comparedPlayerId = null, radarChart = null, ctxTargetId = null;
+    let pendingAvatarDataUrl = "", pendingBannerDataUrl = "";
 
     const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(v)));
     const toPct = (v, mean, std) => clamp(50 + ((v - mean) / std) * 16.5);
     const harmonicMean = arr => { const valid = arr.filter(v => v > 0); return valid.length ? clamp(valid.length / valid.reduce((a, b) => a + 1 / b, 0)) : 0; };
     const playtimeMultiplier = h => Math.min(1.0, 0.55 + 0.45 * (1 - Math.exp(-h / 320)));
+
+    function saveStateSafe() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch {
+        alert("image is a bit too large for browser storage — it still shows on this page, or try a smaller/compressed file.");
+      }
+    }
 
     function getTopGame(d) {
       if (d.player?.topGameOverride && d.player.topGameOverride !== "auto") return d.player.topGameOverride;
@@ -718,8 +730,9 @@
     function renderDashboard() {
       const d = appState, p = calculateProfile(d);
       const bannerEl = document.getElementById("steamBannerLayer");
-      if (d.player.bannerUrl) {
-        bannerEl.style.backgroundImage = `url("${d.player.bannerUrl.replace(/"/g, "")}")`;
+      const bannerSrc = d.player.bannerDataUrl || d.player.bannerUrl || "";
+      if (bannerSrc) {
+        bannerEl.style.backgroundImage = `url("${bannerSrc.replace(/"/g, "")}")`;
         bannerEl.classList.add("has-banner");
       } else {
         bannerEl.style.backgroundImage = "none";
@@ -885,7 +898,11 @@
       btn.setAttribute("aria-pressed", String(on));
       if (on) {
         pendingAvatarDataUrl = appState.player.avatar || "";
-        document.getElementById("custBannerUrl").value = appState.player.bannerUrl || "";
+        pendingBannerDataUrl = appState.player.bannerDataUrl || appState.player.bannerUrl || "";
+        document.getElementById("custAvatarFile").value = "";
+        document.getElementById("custBannerFile").value = "";
+        document.getElementById("avatarFileStatus").textContent = pendingAvatarDataUrl ? "saved avatar loaded" : "no file selected";
+        document.getElementById("bannerFileStatus").textContent = pendingBannerDataUrl ? "saved banner loaded" : "no file selected";
         const tg = getTopGame(appState);
         document.getElementById("custTopGame").value = appState.player.topGameOverride || "auto";
         document.getElementById("custMain").value = tg === "siege" ? (appState.siege.main || "") : tg === "kovaaks" ? (appState.kovaaks.main || "") : (appState.valorant.main || "");
@@ -894,13 +911,22 @@
     document.getElementById("customizeToggleBtn").addEventListener("click", () => setCustomizeMode(!document.body.classList.contains("customize-mode")));
     document.getElementById("doneCustomizeBtn").addEventListener("click", () => setCustomizeMode(false));
     document.getElementById("avatarBtn").addEventListener("click", () => setCustomizeMode(true));
+
     document.getElementById("custAvatarFile").addEventListener("change", e => {
       const f = e.target.files[0]; if (!f) return;
+      document.getElementById("avatarFileStatus").textContent = f.name;
       const r = new FileReader(); r.onload = () => { pendingAvatarDataUrl = r.result; }; r.readAsDataURL(f);
     });
+    document.getElementById("custBannerFile").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      document.getElementById("bannerFileStatus").textContent = f.name;
+      const r = new FileReader(); r.onload = () => { pendingBannerDataUrl = r.result; }; r.readAsDataURL(f);
+    });
+
     document.getElementById("saveCustomizeBtn").addEventListener("click", () => {
       appState.player.avatar = pendingAvatarDataUrl;
-      appState.player.bannerUrl = document.getElementById("custBannerUrl").value.trim();
+      appState.player.bannerDataUrl = pendingBannerDataUrl;
+      appState.player.bannerUrl = "";
       const override = document.getElementById("custTopGame").value;
       appState.player.topGameOverride = override;
       const activeGame = override === "auto" ? getTopGame(appState) : override;
@@ -910,16 +936,21 @@
         else if (activeGame === "kovaaks") appState.kovaaks.main = mainVal;
         else appState.valorant.main = mainVal;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      saveStateSafe();
       setCustomizeMode(false);
       renderDashboard();
     });
     document.getElementById("clearVisualsBtn").addEventListener("click", () => {
       pendingAvatarDataUrl = "";
-      document.getElementById("custBannerUrl").value = "";
+      pendingBannerDataUrl = "";
+      document.getElementById("custAvatarFile").value = "";
+      document.getElementById("custBannerFile").value = "";
+      document.getElementById("avatarFileStatus").textContent = "no file selected";
+      document.getElementById("bannerFileStatus").textContent = "no file selected";
       appState.player.avatar = "";
+      appState.player.bannerDataUrl = "";
       appState.player.bannerUrl = "";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      saveStateSafe();
       renderDashboard();
     });
 
@@ -953,7 +984,7 @@
       appState.valorant.rank = edValRank.value; appState.valorant.hours = +edValHours.value || 0; appState.valorant.matches = +edValMatches.value || 0; appState.valorant.headshotPct = +edValHS.value || 0; appState.valorant.firstBloodPct = +edValFB.value || 0; appState.valorant.adr = +edValADR.value || 0; appState.valorant.kastPct = +edValKAST.value || 0; appState.valorant.winPct = +edValWin.value || 50;
       appState.siege.rank = edR6Rank.value; appState.siege.hours = +edR6Hours.value || 0; appState.siege.matches = +edR6Matches.value || 0; appState.siege.headshotPct = +edR6HS.value || 0; appState.siege.kd = +edR6KD.value || 0; appState.siege.winPct = +edR6Win.value || 50; appState.siege.kostPct = +edR6KOST.value || 0;
       appState.kovaaks.hours = +edKvkHours.value || 0; appState.kovaaks.percentiles = { staticClicking: +edKvkStatic.value || 0, dynamicClicking: +edKvkDyn.value || 0, smoothTracking: +edKvkSmooth.value || 0, reactivityTracking: +edKvkReact.value || 0, switching: +edKvkSwitch.value || 0 };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); editModal.classList.add("hidden"); renderDashboard();
+      saveStateSafe(); editModal.classList.add("hidden"); renderDashboard();
     });
     copyJsonBtn.addEventListener("click", async () => { await navigator.clipboard.writeText(JSON.stringify(appState, null, 2)); copyJsonBtn.textContent = "copied!"; setTimeout(() => copyJsonBtn.textContent = "copy json", 1500); });
     resetBtn.addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); appState = JSON.parse(JSON.stringify(DEFAULT_STATS)); renderDashboard(); });
