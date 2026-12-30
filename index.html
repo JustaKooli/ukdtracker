@@ -22,7 +22,6 @@
       --good: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --sidebar-w: 320px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,22 +29,25 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(circle at 12% 0%, rgba(56,189,248,0.10), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(168,85,247,0.12), transparent 38%),
+        radial-gradient(ellipse 62% 45% at 10% -4%, rgba(56,189,248,0.18), transparent 60%),
+        radial-gradient(ellipse 58% 44% at 88% 4%, rgba(168,85,247,0.20), transparent 62%),
+        radial-gradient(ellipse 52% 42% at 52% 18%, rgba(255,70,85,0.11), transparent 65%),
+        radial-gradient(ellipse 46% 36% at 78% 88%, rgba(245,158,11,0.09), transparent 62%),
         var(--bg);
       color: var(--text);
       line-height: 1.45;
       overflow-x: hidden;
     }
 
-    /* ---------- APP SHELL (Main + Right Social Dock) ---------- */
+    /* ---------- APP SHELL (Full-Width Main + Epic Social Dropdown) ---------- */
     .app-shell {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
+      display: block;
       min-height: 100vh;
     }
 
     .main-area {
+      max-width: 1380px;
+      margin: 0 auto;
       padding: 20px 24px 64px;
       min-width: 0;
     }
@@ -57,6 +59,7 @@
       gap: 12px;
       margin-bottom: 16px;
       flex-wrap: wrap;
+      position: relative;
     }
     .brand-mark {
       display: flex;
@@ -78,10 +81,11 @@
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
+      position: relative;
     }
 
     .btn {
-      background: var(--card);
+      background: rgba(19,25,36,0.92);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 13px;
@@ -91,35 +95,62 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn:hover { background: var(--card-hover); border-color: #36455f; }
+    .btn:hover { background: var(--card-hover); border-color: #36455f; box-shadow: 0 0 18px rgba(56,189,248,0.12); }
     .btn-primary {
-      background: rgba(56,189,248,0.14);
-      border-color: rgba(56,189,248,0.45);
+      background: rgba(56,189,248,0.16);
+      border-color: rgba(56,189,248,0.5);
       color: #7dd3fc;
     }
-    .btn-primary:hover { background: rgba(56,189,248,0.22); }
-    .social-toggle-btn { display: none; }
-
-    /* ---------- HERO HEADER ---------- */
-    .hero-card {
-      background: linear-gradient(135deg, rgba(19,25,36,0.96), rgba(15,20,29,0.96));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+    .btn-primary:hover { background: rgba(56,189,248,0.25); }
+    .social-toggle-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 18px;
+      gap: 7px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(56,189,248,0.16));
+      border-color: rgba(168,85,247,0.52);
+      color: #f3e8ff;
+    }
+    .social-toggle-btn.open {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.35), 0 10px 26px rgba(0,0,0,0.45);
+    }
+    .social-badge-count {
+      background: rgba(8,11,16,0.75);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    /* ---------- HERO HEADER (3-Part Split: Identity | Banner+Main | Metrics) ---------- */
+    .hero-card {
+      background: linear-gradient(135deg, rgba(19,25,36,0.92), rgba(13,18,28,0.95));
+      border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.05fr) minmax(260px, 1.35fr) auto;
+      align-items: stretch;
+      gap: 16px;
       position: relative;
       overflow: visible;
+      box-shadow: 0 22px 50px -28px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    @media (max-width: 1180px) {
+      .hero-card { grid-template-columns: 1fr 1fr; }
+      .hero-metrics { grid-column: 1 / -1; justify-content: space-between; }
+    }
+    @media (max-width: 760px) {
+      .hero-card { grid-template-columns: 1fr; }
     }
     .hero-left {
       display: flex;
       align-items: center;
-      gap: 16px;
-      min-width: 240px;
+      gap: 15px;
+      min-width: 220px;
     }
     .avatar-btn {
       width: 68px;
@@ -154,29 +185,135 @@
     }
     .avatar-btn:hover .avatar-hint { opacity: 1; }
 
-    .hero-handle-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .hero-handle { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+    .hero-handle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hero-handle { font-size: 25px; font-weight: 800; letter-spacing: -0.3px; }
     .archetype-pill {
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       background: rgba(56,189,248,0.14);
       color: var(--accent);
       border: 1px solid rgba(56,189,248,0.35);
     }
+    .top-game-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,70,85,0.16);
+      color: #fda4af;
+      border: 1px solid rgba(255,70,85,0.42);
+    }
     .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Center Split Showcase (Customizable Banner + Main Slot) */
+    .hero-showcase {
+      position: relative;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+      min-height: 92px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      background: linear-gradient(120deg, rgba(255,70,85,0.28), rgba(168,85,247,0.22) 55%, rgba(11,15,24,0.95));
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hero-showcase:hover {
+      border-color: rgba(56,189,248,0.48);
+      box-shadow: 0 0 28px rgba(56,189,248,0.14);
+    }
+    .showcase-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+    .showcase-left {
+      position: relative;
+      z-index: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(90deg, rgba(8,11,16,0.72), rgba(8,11,16,0.28));
+    }
+    .showcase-kicker {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .showcase-banner-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .showcase-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .mini-chip-btn {
+      background: rgba(8,11,16,0.78);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .mini-chip-btn:hover { border-color: var(--accent); color: #7dd3fc; }
+    .showcase-right {
+      position: relative;
+      z-index: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: rgba(8,11,16,0.58);
+      backdrop-filter: blur(6px);
+    }
+    .main-slot-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #fda4af;
+      font-weight: 800;
+    }
+    .main-slot-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .main-slot-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     /* ---------- HERO RIGHT METRICS (Level, Playerbase %, Reps, Playtime) ---------- */
     .hero-metrics {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
       background: rgba(8,11,16,0.55);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 18px;
+      padding: 12px 16px;
     }
     .metric-divider {
       width: 1px;
@@ -185,10 +322,10 @@
     }
     .metric-block {
       text-align: center;
-      min-width: 78px;
+      min-width: 74px;
     }
     .level-num {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 900;
       line-height: 1;
       background: linear-gradient(135deg, var(--accent), var(--accent-purple));
@@ -196,7 +333,7 @@
       -webkit-text-fill-color: transparent;
     }
     .metric-val-lg {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       line-height: 1.15;
       color: #f8fafc;
@@ -220,8 +357,8 @@
 
     /* Reps Ring */
     .ring-wrap {
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       background: conic-gradient(var(--good) 0deg, var(--border) 0deg);
       display: flex;
@@ -230,8 +367,8 @@
       margin: 0 auto;
     }
     .ring-inner {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       background: #0d121b;
       display: flex;
@@ -398,11 +535,14 @@
     @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(20,27,40,0.92), rgba(15,20,30,0.96));
       border: 1px solid var(--border);
       border-radius: 15px;
       padding: 18px 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: border-color 0.16s ease;
     }
+    .card:hover { border-color: rgba(148,163,184,0.28); }
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -473,26 +613,40 @@
 
     .hidden { display: none !important; }
 
-    /* ---------- RIGHT SOCIAL & LOCAL LEADERBOARD SIDEBAR ---------- */
-    .social-sidebar {
-      background: #0c1018;
-      border-left: 1px solid var(--border);
-      padding: 18px 16px 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
+    /* ---------- EPIC GAMES-STYLE SOCIAL DROPDOWN PANEL ---------- */
+    .social-dropdown {
+      position: fixed;
+      top: 64px;
+      right: 24px;
+      width: min(370px, calc(100vw - 24px));
+      max-height: calc(100vh - 84px);
       overflow-y: auto;
+      background: rgba(11, 16, 25, 0.97);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(168, 85, 247, 0.42);
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 120;
+      box-shadow: 0 26px 70px rgba(0,0,0,0.78), 0 0 0 1px rgba(56,189,248,0.16);
+      transform-origin: top right;
+      animation: epicDrop 0.16s ease-out;
+    }
+    .social-dropdown.open { display: flex; }
+    @keyframes epicDrop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .sidebar-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .sidebar-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e2e8f0; }
-    .sidebar-close { display: none; background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .sidebar-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #f8fafc; }
+    .sidebar-close { display: inline-block; background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; }
+    .sidebar-close:hover { color: #fff; }
 
     .search-box {
       width: 100%;
@@ -609,31 +763,6 @@
       font-size: 12px;
       margin-top: 28px;
     }
-
-    /* ---------- RESPONSIVE SLIDE-IN SIDEBAR ---------- */
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      z-index: 90;
-    }
-    @media (max-width: 1100px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .social-toggle-btn { display: inline-flex; align-items: center; gap: 6px; }
-      .sidebar-close { display: inline-block; }
-      .social-sidebar {
-        position: fixed;
-        top: 0; right: 0; bottom: 0;
-        width: min(330px, 90vw);
-        z-index: 100;
-        transform: translateX(100%);
-        transition: transform 0.22s ease;
-        box-shadow: -20px 0 50px rgba(0,0,0,0.6);
-      }
-      .social-sidebar.open { transform: translateX(0); }
-      .sidebar-backdrop.open { display: block; }
-    }
   </style>
 </head>
 <body>
@@ -649,7 +778,10 @@
         <div class="util-actions">
           <button class="btn btn-primary" id="openEditBtn">Edit Stats / Export JSON</button>
           <button class="btn" id="resetBtn">Reset Defaults</button>
-          <button class="btn social-toggle-btn" id="openSocialBtn">👥 Social &amp; Board</button>
+          <button class="btn social-toggle-btn" id="openSocialBtn" aria-expanded="false" aria-controls="socialDropdown">
+            <span>👥 Social</span>
+            <span class="social-badge-count" id="socialBoardBadge">3</span>
+          </button>
         </div>
       </div>
 
@@ -664,8 +796,28 @@
             <div class="hero-handle-row">
               <div class="hero-handle" id="heroHandle">JustaKooli</div>
               <span class="archetype-pill" id="heroArchetype">All-Rounder</span>
+              <span class="top-game-pill" id="topGamePill">Top: Valorant</span>
             </div>
             <div class="hero-sub" id="heroSub">Valorant • R6 Siege • KovaaK's Pure Aim</div>
+          </div>
+        </div>
+
+        <!-- Center Split Showcase: Customizable Banner + Top Game Main Slot -->
+        <div class="hero-showcase" id="heroShowcase">
+          <div class="showcase-bg" id="showcaseBg"></div>
+          <div class="showcase-left">
+            <div>
+              <div class="showcase-kicker">Showcase Banner</div>
+              <div class="showcase-banner-name" id="showcaseBannerName">Crimson Rift</div>
+            </div>
+            <div class="showcase-actions">
+              <button type="button" class="mini-chip-btn" id="openBannerBtn">Change Banner</button>
+            </div>
+          </div>
+          <div class="showcase-right">
+            <div class="main-slot-label">Top Game Main</div>
+            <div class="main-slot-value" id="mainSlotValue">⚡ Jett</div>
+            <div class="main-slot-sub" id="mainSlotSub">Valorant • 310h lead</div>
           </div>
         </div>
 
@@ -827,7 +979,7 @@
               <div class="mini-stat">
                 <div class="mini-label">Cross-Game Win Rate</div>
                 <div class="mini-val good" id="statWinRate">--%</div>
-                <div class="mini-sub">Val KAST proxy + R6 Win%</div>
+                <div class="mini-sub">Val Win% + R6 Win%</div>
               </div>
               <div class="mini-stat">
                 <div class="mini-label">Target Switch Speed</div>
@@ -919,9 +1071,8 @@
       </footer>
     </main>
 
-    <!-- RIGHT SIDEBAR: SOCIAL & LOCAL LEADERBOARD -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-    <aside class="social-sidebar" id="socialSidebar">
+    <!-- EPIC GAMES-STYLE SOCIAL DROPDOWN PANEL -->
+    <aside class="social-dropdown" id="socialDropdown" role="region" aria-label="Social and Local Leaderboard">
       <div class="sidebar-head">
         <div class="sidebar-title">Social &amp; Local Board</div>
         <button class="sidebar-close" id="closeSocialBtn" aria-label="Close">×</button>
@@ -930,7 +1081,7 @@
       <!-- Search Friends -->
       <div>
         <input type="text" class="search-box" id="friendSearch" placeholder="Search players (right-click to add)..." />
-        <div class="helper-hint">Right-click any player below to add them to your Local Leaderboard.</div>
+        <div class="helper-hint">Right-click any player below to add them to your Local Leaderboard. Click to overlay on radar.</div>
       </div>
 
       <div>
@@ -972,11 +1123,22 @@
   <!-- EDIT STATS MODAL -->
   <div class="modal-backdrop hidden" id="editModal">
     <div class="modal">
-      <h3>Edit Stats &amp; Playtime</h3>
-      <div class="section-sep">Player</div>
+      <h3>Edit Stats, Main &amp; Playtime</h3>
+      <div class="section-sep">Player &amp; Main</div>
       <div class="form-grid">
         <div class="field"><label>Handle</label><input id="edHandle" /></div>
         <div class="field"><label>Weekly Focus Reps</label><input id="edReps" type="number" /></div>
+        <div class="field"><label>Valorant Main</label><input id="edValMain" placeholder="e.g. Jett" /></div>
+        <div class="field"><label>Siege Main</label><input id="edR6Main" placeholder="e.g. Ash / Mute" /></div>
+        <div class="field">
+          <label>Top Game Override</label>
+          <select id="edTopGame">
+            <option value="auto">Auto (Highest Hours)</option>
+            <option value="valorant">Valorant</option>
+            <option value="siege">R6 Siege</option>
+            <option value="kovaaks">KovaaK's</option>
+          </select>
+        </div>
       </div>
       <div class="section-sep">Valorant</div>
       <div class="form-grid">
@@ -1016,13 +1178,45 @@
     </div>
   </div>
 
+  <!-- BANNER CUSTOMIZER MODAL -->
+  <div class="modal-backdrop hidden" id="bannerModal">
+    <div class="modal" style="max-width:480px;">
+      <h3>Customize Showcase Banner</h3>
+      <div class="form-grid" id="bannerPresets" style="margin-bottom:12px;"></div>
+      <div class="field">
+        <label>Or custom banner image URL</label>
+        <input id="edBannerUrl" type="url" placeholder="https://..." />
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="closeBannerModal">Cancel</button>
+        <button class="btn btn-primary" id="saveBannerBtn">Apply Banner</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const BANNER_PRESETS = [
+      { id: "crimson-rift", name: "Crimson Rift", gradient: "linear-gradient(120deg, rgba(255,70,85,0.42), rgba(168,85,247,0.22) 55%, rgba(11,15,24,0.95))", accent: "#ff4655" },
+      { id: "neon-cyber", name: "Neon Cyber", gradient: "linear-gradient(120deg, rgba(56,189,248,0.38), rgba(59,130,246,0.22) 55%, rgba(9,13,22,0.96))", accent: "#38bdf8" },
+      { id: "siege-amber", name: "Siege Amber", gradient: "linear-gradient(120deg, rgba(245,158,11,0.38), rgba(234,88,12,0.22) 55%, rgba(15,13,10,0.96))", accent: "#f59e0b" },
+      { id: "kovaaks-void", name: "KovaaK's Void", gradient: "linear-gradient(120deg, rgba(168,85,247,0.42), rgba(236,72,153,0.20) 55%, rgba(12,9,20,0.96))", accent: "#c084fc" }
+    ];
+
     const DEFAULT_STATS = {
-      player: { handle: "JustaKooli", avatar: "🎯", weeklyReps: 14, weeklyGoal: 20, weeklyDelta: 1.8 },
-      valorant: { rank: "Platinum 2", hours: 310, matches: 48, headshotPct: 24.5, firstBloodPct: 13.0, adr: 148, kastPct: 72.5, clutchPct: 16.0, winPct: 52.0, acsConsistency: 74 },
-      siege: { rank: "Gold 1", hours: 185, matches: 32, headshotPct: 44.0, kd: 1.18, killsPerMatch: 5.4, winPct: 53.5, kostPct: 68.0, matchConsistency: 68 },
+      player: {
+        handle: "JustaKooli",
+        avatar: "🎯",
+        weeklyReps: 14,
+        weeklyGoal: 20,
+        weeklyDelta: 1.8,
+        topGameOverride: "auto",
+        bannerPreset: "crimson-rift",
+        bannerCustomUrl: ""
+      },
+      valorant: { rank: "Platinum 2", main: "Jett", hours: 310, matches: 48, headshotPct: 24.5, firstBloodPct: 13.0, adr: 148, kastPct: 72.5, clutchPct: 16.0, winPct: 52.0, acsConsistency: 74 },
+      siege: { rank: "Gold 1", main: "Ash / Mute", hours: 185, matches: 32, headshotPct: 44.0, kd: 1.18, killsPerMatch: 5.4, winPct: 53.5, kostPct: 68.0, matchConsistency: 68 },
       kovaaks: {
-        benchmark: "Voltaic S5", rank: "Platinum", hours: 62,
+        benchmark: "Voltaic S5", rank: "Platinum", main: "VT Smooth", hours: 62,
         percentiles: { staticClicking: 78, dynamicClicking: 72, smoothTracking: 81, reactivityTracking: 74, switching: 76 }
       }
     };
@@ -1036,7 +1230,7 @@
       { id: "ren", handle: "RenTact", avatar: "🦅", level: 44, delta: 0.8, tag: "Anchor", pillars: { mechanics: 52, gameSense: 67, consistency: 71, impact: 58 } }
     ];
 
-    const STORAGE_KEY = "ukdtracker_state_v3";
+    const STORAGE_KEY = "ukdtracker_state_v4";
     const LB_KEY = "ukdtracker_local_lb_v1";
 
     let appState = null;
@@ -1044,6 +1238,7 @@
     let comparedPlayerId = null;
     let radarChart = null;
     let ctxTargetId = null;
+    let selectedBannerPreset = "crimson-rift";
 
     const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(v)));
     const toPct = (v, mean, std) => clamp(50 + ((v - mean) / std) * 16.5);
@@ -1053,9 +1248,19 @@
       return clamp(valid.length / valid.reduce((a, b) => a + 1 / b, 0));
     };
 
-    // Anti-inflation playtime multiplier: 50h -> ~0.68x, 250h -> ~0.88x, 600h -> ~0.96x, 1000h+ -> 1.0x
     function playtimeMultiplier(totalHours) {
       return Math.min(1.0, 0.55 + 0.45 * (1 - Math.exp(-totalHours / 320)));
+    }
+
+    function getTopGame(d) {
+      const override = d.player?.topGameOverride || "auto";
+      if (override !== "auto") return override;
+      const entries = [
+        ["valorant", Number(d.valorant?.hours || 0)],
+        ["siege", Number(d.siege?.hours || 0)],
+        ["kovaaks", Number(d.kovaaks?.hours || 0)]
+      ].sort((a, b) => b[1] - a[1]);
+      return entries[0][0];
     }
 
     function calculateProfile(data) {
@@ -1084,7 +1289,6 @@
       const totalHours = +(Number(v.hours || 0) + Number(r.hours || 0) + Number(k.hours || 0)).toFixed(1);
       const playFactor = playtimeMultiplier(totalHours);
 
-      // Harder, anti-inflation Level curve: power curve + playtime factor
       const rawWeighted =
         0.30 * pillars.mechanics +
         0.32 * pillars.gameSense +
@@ -1093,7 +1297,6 @@
       const curved = Math.pow(rawWeighted / 100, 1.32) * 100;
       const overallLevel = clamp(curved * playFactor);
 
-      // Percentage of Total Playerbase (combined percentile across games played)
       const pureAim = harmonicMean(Object.values(k.percentiles));
       const combinedPercentile = clamp(0.42 * pillars.mechanics + 0.38 * pillars.gameSense + 0.20 * pureAim);
       const topPct = Math.max(1, 100 - combinedPercentile);
@@ -1107,7 +1310,6 @@
       else if (overallLevel >= 32) tier = "Gold Eq.";
       else if (overallLevel >= 22) tier = "Silver Eq.";
 
-      // Aim Style Archetype (Flicky vs Smooth/Tracking vs Balanced)
       const p = k.percentiles;
       const flickIdx = clamp(0.40 * p.staticClicking + 0.30 * p.dynamicClicking + 0.30 * ((v.headshotPct * 2 + r.headshotPct) / 2));
       const trackIdx = clamp(0.55 * p.smoothTracking + 0.45 * p.reactivityTracking);
@@ -1172,9 +1374,37 @@
       const d = appState;
       const p = calculateProfile(d);
 
-      // Hero
       document.getElementById("heroHandle").textContent = d.player.handle;
       document.getElementById("heroArchetype").textContent = p.archetype;
+
+      const topGame = getTopGame(d);
+      const topMeta =
+        topGame === "siege"
+          ? { label: "Top: R6 Siege", main: `🛡️ ${d.siege.main || "Ash"}`, sub: `R6 Siege • ${d.siege.hours}h lead`, color: "rgba(245,158,11,0.45)" }
+          : topGame === "kovaaks"
+          ? { label: "Top: KovaaK's", main: `🎯 ${d.kovaaks.main || "VT Smooth"}`, sub: `KovaaK's • ${d.kovaaks.hours}h lead`, color: "rgba(168,85,247,0.48)" }
+          : { label: "Top: Valorant", main: `⚡ ${d.valorant.main || "Jett"}`, sub: `Valorant • ${d.valorant.hours}h lead`, color: "rgba(255,70,85,0.48)" };
+
+      const topPill = document.getElementById("topGamePill");
+      topPill.textContent = topMeta.label;
+      topPill.style.borderColor = topMeta.color;
+
+      document.getElementById("mainSlotValue").textContent = topMeta.main;
+      document.getElementById("mainSlotSub").textContent = topMeta.sub;
+
+      const preset = BANNER_PRESETS.find(b => b.id === d.player.bannerPreset) || BANNER_PRESETS[0];
+      const showcase = document.getElementById("heroShowcase");
+      const showcaseBg = document.getElementById("showcaseBg");
+      if (d.player.bannerCustomUrl) {
+        showcase.style.background = "rgba(11,15,24,0.92)";
+        showcaseBg.style.backgroundImage = `url("${d.player.bannerCustomUrl.replace(/"/g, "")}")`;
+        document.getElementById("showcaseBannerName").textContent = "Custom Artwork";
+      } else {
+        showcase.style.background = preset.gradient;
+        showcaseBg.style.backgroundImage = "none";
+        document.getElementById("showcaseBannerName").textContent = preset.name;
+      }
+
       const avEl = document.getElementById("avatarContent");
       if (d.player.avatar && d.player.avatar.startsWith("data:")) {
         avEl.outerHTML = `<img id="avatarContent" src="${d.player.avatar}" alt="avatar" />`;
@@ -1195,7 +1425,6 @@
       document.getElementById("repRing").style.background = `conic-gradient(var(--good) ${pct * 360}deg, var(--border) ${pct * 360}deg)`;
       document.getElementById("repText").textContent = `${d.player.weeklyReps}/${d.player.weeklyGoal}`;
 
-      // Overview
       document.getElementById("totalMatchesMeta").textContent = `${p.totalMatches} matches logged`;
       document.getElementById("ovBlendedHS").textContent = `${p.blendedHS}%`;
       document.getElementById("ovPlayerbase").textContent = `Top ${p.topPct}%`;
@@ -1224,7 +1453,6 @@
         { label: "Impact", value: p.pillars.impact }
       ]);
 
-      // Radar Chart
       const comp = MOCK_PLAYERS.find(x => x.id === comparedPlayerId);
       const datasets = [
         { label: "You (Overall)", data: [p.pillars.mechanics, p.pillars.gameSense, p.pillars.consistency, p.pillars.impact], backgroundColor: "rgba(56,189,248,0.22)", borderColor: "#38bdf8", borderWidth: 2 },
@@ -1244,8 +1472,7 @@
         }
       });
 
-      // Game Tabs
-      document.getElementById("valBannerSub").textContent = `${d.valorant.matches} matches • ${d.valorant.hours}h logged`;
+      document.getElementById("valBannerSub").textContent = `${d.valorant.matches} matches • ${d.valorant.hours}h logged • Main: ${d.valorant.main || "Jett"}`;
       document.getElementById("valBannerRank").textContent = d.valorant.rank;
       renderMiniGrid("valStatsGrid", [
         { label: "Headshot %", value: d.valorant.headshotPct + "%", cls: "accent" },
@@ -1256,7 +1483,7 @@
         { label: "Playtime", value: d.valorant.hours + "h", cls: "purple" }
       ]);
 
-      document.getElementById("r6BannerSub").textContent = `${d.siege.matches} matches • ${d.siege.hours}h logged`;
+      document.getElementById("r6BannerSub").textContent = `${d.siege.matches} matches • ${d.siege.hours}h logged • Main: ${d.siege.main || "Ash / Mute"}`;
       document.getElementById("r6BannerRank").textContent = d.siege.rank;
       renderMiniGrid("r6StatsGrid", [
         { label: "Headshot %", value: d.siege.headshotPct + "%", cls: "warn" },
@@ -1302,13 +1529,13 @@
           </div>`;
       }).join('') || `<div class="lb-empty">No matching players.</div>`;
 
-      // Build Local Leaderboard (me + added friends, sorted by level)
       const board = [
         { id: "me", isMe: true, handle: appState.player.handle, avatar: appState.player.avatar.startsWith?.("data:") ? "🎯" : appState.player.avatar, level: myProfile.overallLevel, delta: appState.player.weeklyDelta, tag: `Top ${myProfile.topPct}%` },
         ...localLbIds.map(id => MOCK_PLAYERS.find(x => x.id === id)).filter(Boolean)
       ].sort((a, b) => b.level - a.level);
 
       document.getElementById("lbCount").textContent = `${board.length} player${board.length === 1 ? '' : 's'}`;
+      document.getElementById("socialBoardBadge").textContent = String(board.length);
       document.getElementById("leaderboardList").innerHTML = board.map((pl, idx) => `
         <div class="player-row ${pl.isMe ? 'is-me' : ''}" ${!pl.isMe ? `data-player-id="${pl.id}"` : ''}>
           <div class="p-left">
@@ -1364,7 +1591,6 @@
       renderDashboard();
     });
 
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1375,18 +1601,25 @@
       });
     });
 
-    // Mobile sidebar
-    const openSocial = () => {
-      document.getElementById("socialSidebar").classList.add("open");
-      document.getElementById("sidebarBackdrop").classList.add("open");
+    // Epic Games-style Social dropdown toggle + outside click
+    const socialDropdown = document.getElementById("socialDropdown");
+    const openSocialBtn = document.getElementById("openSocialBtn");
+    const setSocialOpen = (open) => {
+      socialDropdown.classList.toggle("open", open);
+      openSocialBtn.classList.toggle("open", open);
+      openSocialBtn.setAttribute("aria-expanded", String(open));
     };
-    const closeSocial = () => {
-      document.getElementById("socialSidebar").classList.remove("open");
-      document.getElementById("sidebarBackdrop").classList.remove("open");
-    };
-    document.getElementById("openSocialBtn").addEventListener("click", openSocial);
-    document.getElementById("closeSocialBtn").addEventListener("click", closeSocial);
-    document.getElementById("sidebarBackdrop").addEventListener("click", closeSocial);
+    openSocialBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setSocialOpen(!socialDropdown.classList.contains("open"));
+    });
+    document.getElementById("closeSocialBtn").addEventListener("click", () => setSocialOpen(false));
+    document.addEventListener("click", (e) => {
+      const ctx = document.getElementById("contextMenu");
+      if (!socialDropdown.contains(e.target) && !openSocialBtn.contains(e.target) && !ctx.contains(e.target)) {
+        setSocialOpen(false);
+      }
+    });
     document.getElementById("friendSearch").addEventListener("input", () => renderDashboard());
 
     // Avatar modal
@@ -1413,11 +1646,40 @@
     document.getElementById("avatarBtn").addEventListener("click", () => document.getElementById("avatarModal").classList.remove("hidden"));
     document.getElementById("closeAvatarModal").addEventListener("click", () => document.getElementById("avatarModal").classList.add("hidden"));
 
+    // Banner Customizer Modal
+    document.getElementById("bannerPresets").innerHTML = BANNER_PRESETS.map(b => `
+      <button type="button" class="btn banner-preset-choice" data-bp="${b.id}" style="background:${b.gradient};border-color:${b.accent};text-align:left;">
+        ${b.name}
+      </button>
+    `).join("");
+    document.querySelectorAll(".banner-preset-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedBannerPreset = btn.dataset.bp;
+        document.getElementById("edBannerUrl").value = "";
+      });
+    });
+    document.getElementById("openBannerBtn").addEventListener("click", () => {
+      selectedBannerPreset = appState.player.bannerPreset || "crimson-rift";
+      document.getElementById("edBannerUrl").value = appState.player.bannerCustomUrl || "";
+      document.getElementById("bannerModal").classList.remove("hidden");
+    });
+    document.getElementById("closeBannerModal").addEventListener("click", () => document.getElementById("bannerModal").classList.add("hidden"));
+    document.getElementById("saveBannerBtn").addEventListener("click", () => {
+      appState.player.bannerPreset = selectedBannerPreset;
+      appState.player.bannerCustomUrl = document.getElementById("edBannerUrl").value.trim();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      document.getElementById("bannerModal").classList.add("hidden");
+      renderDashboard();
+    });
+
     // Edit Stats Modal
     document.getElementById("openEditBtn").addEventListener("click", () => {
       const d = appState;
       document.getElementById("edHandle").value = d.player.handle;
       document.getElementById("edReps").value = d.player.weeklyReps;
+      document.getElementById("edValMain").value = d.valorant.main || "Jett";
+      document.getElementById("edR6Main").value = d.siege.main || "Ash / Mute";
+      document.getElementById("edTopGame").value = d.player.topGameOverride || "auto";
       document.getElementById("edValRank").value = d.valorant.rank;
       document.getElementById("edValHours").value = d.valorant.hours;
       document.getElementById("edValMatches").value = d.valorant.matches;
@@ -1445,6 +1707,9 @@
     document.getElementById("saveEditBtn").addEventListener("click", () => {
       appState.player.handle = document.getElementById("edHandle").value || "Player";
       appState.player.weeklyReps = +document.getElementById("edReps").value || 0;
+      appState.valorant.main = document.getElementById("edValMain").value || "Jett";
+      appState.siege.main = document.getElementById("edR6Main").value || "Ash / Mute";
+      appState.player.topGameOverride = document.getElementById("edTopGame").value || "auto";
       appState.valorant.rank = document.getElementById("edValRank").value;
       appState.valorant.hours = +document.getElementById("edValHours").value || 0;
       appState.valorant.matches = +document.getElementById("edValMatches").value || 0;
