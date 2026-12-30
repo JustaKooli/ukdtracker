@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UKDTracker — Universal Stat Tracker</title>
+  <title>ukdtracker — universal stat tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -40,32 +40,34 @@
       position: relative;
     }
 
-    /* ---------- STEAM-STYLE TOP FADE BANNER ---------- */
+    /* ---------- STEAM-STYLE 440PX TOP FADE BANNER ---------- */
     .steam-banner-layer {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 360px;
+      height: 440px;
       pointer-events: none;
       z-index: 0;
       opacity: 0;
       background-size: cover;
       background-position: center top;
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.28) 52%, rgba(0,0,0,0) 100%);
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.28) 52%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0) 100%);
       transition: opacity 0.25s ease, background-image 0.25s ease;
     }
-    .steam-banner-layer.has-banner { opacity: 0.55; }
+    .steam-banner-layer.has-banner { opacity: 0.6; }
     .steam-banner-tint {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 360px;
+      height: 440px;
       pointer-events: none;
       z-index: 0;
-      background: linear-gradient(to bottom, rgba(8,11,16,0.22), rgba(8,11,16,0.72) 68%, rgba(8,11,16,0) 100%);
+      background: linear-gradient(to bottom, rgba(8,11,16,0.20), rgba(8,11,16,0.72) 68%, rgba(8,11,16,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0) 100%);
     }
 
     /* ---------- APP SHELL ---------- */
@@ -80,6 +82,7 @@
       margin-bottom: 16px;
       flex-wrap: wrap;
       position: relative;
+      z-index: 40;
     }
     .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand-mark { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.4px; font-size: 15px; }
@@ -88,6 +91,47 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-purple));
       box-shadow: 0 0 12px rgba(56,189,248,0.65);
     }
+
+    /* Top Search Bar */
+    .top-search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 440px;
+      min-width: 200px;
+    }
+    .top-search-input {
+      width: 100%;
+      background: rgba(15, 20, 30, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      outline: none;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .top-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+    }
+    .top-search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: rgba(11, 16, 25, 0.98);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 140;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+    .top-search-results.open { display: flex; }
+
     .util-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: relative; }
 
     .btn {
@@ -100,6 +144,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
+      text-transform: lowercase;
     }
     .btn:hover { background: var(--card-hover); border-color: #36455f; }
     .btn-primary { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.5); color: #7dd3fc; }
@@ -118,8 +163,8 @@
 
     /* ---------- HERO HEADER ---------- */
     .hero-card {
-      background: linear-gradient(135deg, rgba(19,25,36,0.86), rgba(13,18,28,0.92));
-      backdrop-filter: blur(10px);
+      background: linear-gradient(135deg, rgba(19,25,36,0.72), rgba(13,18,28,0.82));
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(148,163,184,0.18);
       border-radius: 18px;
       padding: 18px 20px;
@@ -130,21 +175,25 @@
       align-items: center;
       gap: 16px;
     }
-    .hero-left { display: flex; align-items: center; gap: 15px; min-width: 240px; }
+    .hero-left { display: flex; align-items: center; gap: 16px; min-width: 260px; }
 
     .avatar-btn {
-      width: 64px; height: 64px; border-radius: 15px;
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
       border: 1px solid rgba(148,163,184,0.28);
       background: rgba(15,20,30,0.9);
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px; color: var(--muted); cursor: pointer;
+      font-size: 30px; color: var(--muted); cursor: pointer;
       position: relative; overflow: hidden; flex-shrink: 0;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
+    .avatar-btn:hover { transform: scale(1.02); border-color: var(--accent); }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-hint {
       position: absolute; bottom: 0; left: 0; right: 0;
       background: rgba(8,11,16,0.82); color: #f8fafc;
-      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      font-size: 9.5px; font-weight: 700; text-transform: lowercase;
       padding: 2px 0; opacity: 0; transition: opacity 0.15s; text-align: center;
     }
     .avatar-btn:hover .avatar-hint,
@@ -152,18 +201,20 @@
     body.customize-mode .avatar-btn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
 
     .hero-handle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .hero-handle { font-size: 25px; font-weight: 800; letter-spacing: -0.3px; }
+    .hero-handle { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
     .archetype-pill {
       padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
+      text-transform: lowercase;
     }
     .top-game-pill {
       padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: rgba(255,70,85,0.14); color: #fda4af; border: 1px solid rgba(255,70,85,0.36);
+      text-transform: lowercase;
     }
-    .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; text-transform: lowercase; }
 
-    /* Temporary Customize Drawer (only shown when Customize mode is on) */
+    /* Temporary Customize Drawer */
     .customize-drawer {
       display: none;
       background: rgba(13, 19, 30, 0.96);
@@ -198,8 +249,8 @@
     .metric-val-lg { font-size: 19px; font-weight: 800; line-height: 1.15; color: #f8fafc; }
     .metric-val-lg.pct-color { color: #38bdf8; }
     .metric-val-lg.time-color { color: #c084fc; }
-    .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 3px; font-weight: 700; }
-    .metric-sub { font-size: 11px; color: #cbd5e1; margin-top: 1px; font-weight: 600; }
+    .metric-label { font-size: 10px; text-transform: lowercase; letter-spacing: 0.4px; color: var(--muted); margin-top: 3px; font-weight: 700; }
+    .metric-sub { font-size: 11px; color: #cbd5e1; margin-top: 1px; font-weight: 600; text-transform: lowercase; }
 
     .ring-wrap { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
     .ring-inner {
@@ -207,7 +258,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 800; line-height: 1.1;
     }
-    .ring-inner span:last-child { font-size: 8.5px; color: var(--muted); font-weight: 600; }
+    .ring-inner span:last-child { font-size: 8.5px; color: var(--muted); font-weight: 600; text-transform: lowercase; }
 
     .playtime-trigger { position: relative; cursor: help; border-radius: 10px; padding: 4px 8px; }
     .playtime-tooltip {
@@ -218,7 +269,7 @@
     }
     .playtime-trigger:hover .playtime-tooltip,
     .playtime-trigger:focus-within .playtime-tooltip { opacity: 1; pointer-events: auto; transform: translateY(0); }
-    .tt-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+    .tt-title { font-size: 10.5px; text-transform: lowercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
     .tt-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .tt-row:last-child { border-bottom: none; padding-top: 6px; font-weight: 800; color: #c084fc; }
 
@@ -227,6 +278,7 @@
     .tab-btn {
       display: flex; align-items: center; gap: 10px; background: var(--card); color: var(--muted);
       border: 1px solid var(--border); padding: 8px 14px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 13.5px;
+      text-transform: lowercase;
     }
     .tab-btn.logo-tab { padding: 6px; width: 52px; height: 52px; justify-content: center; position: relative; }
     .tab-btn svg { display: block; width: 36px; height: 36px; border-radius: 7px; }
@@ -238,7 +290,7 @@
     .banner-kvk { background: linear-gradient(110deg, rgba(168,85,247,0.24), rgba(19,25,36,0.96) 65%); }
     .banner-left { display: flex; align-items: center; gap: 14px; }
     .banner-title { font-size: 22px; font-weight: 800; }
-    .banner-sub { font-size: 13px; color: var(--muted); }
+    .banner-sub { font-size: 13px; color: var(--muted); text-transform: lowercase; }
     .banner-pill { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: rgba(8,11,16,0.65); border: 1px solid rgba(255,255,255,0.14); }
 
     .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; margin-bottom: 16px; }
@@ -246,39 +298,39 @@
 
     .card { background: linear-gradient(180deg, rgba(20,27,40,0.90), rgba(15,20,30,0.95)); border: 1px solid var(--border); border-radius: 15px; padding: 18px 20px; }
     .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .card-title { font-size: 12.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; }
-    .card-meta { font-size: 12px; color: var(--muted); }
+    .card-title { font-size: 12.5px; text-transform: lowercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; }
+    .card-meta { font-size: 12px; color: var(--muted); text-transform: lowercase; }
 
     .stat-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (max-width: 640px) { .stat-grid-3 { grid-template-columns: repeat(2, 1fr); } }
 
     .mini-stat { background: var(--bg-elevated); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 13px; }
-    .mini-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+    .mini-label { font-size: 10.5px; text-transform: lowercase; letter-spacing: 0.3px; color: var(--muted); font-weight: 700; }
     .mini-val { font-size: 21px; font-weight: 800; margin-top: 3px; }
     .mini-val.accent { color: var(--accent); }
     .mini-val.purple { color: #c084fc; }
     .mini-val.good { color: var(--good); }
     .mini-val.warn { color: var(--warn); }
-    .mini-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .mini-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; text-transform: lowercase; }
 
     .aim-archetype-banner {
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
       background: linear-gradient(135deg, rgba(168,85,247,0.12), rgba(56,189,248,0.08));
       border: 1px solid rgba(168,85,247,0.28); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
     }
-    .aim-type-name { font-size: 16px; font-weight: 800; }
-    .aim-type-desc { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .aim-type-name { font-size: 16px; font-weight: 800; text-transform: lowercase; }
+    .aim-type-desc { font-size: 12px; color: #cbd5e1; margin-top: 2px; text-transform: lowercase; }
 
     .bar-row { margin-bottom: 12px; }
     .bar-row:last-child { margin-bottom: 0; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; text-transform: lowercase; }
     .bar-track { height: 9px; background: #1c2536; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-purple)); }
 
     .gap-box { margin-top: 12px; padding: 11px 13px; border-radius: 10px; background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.28); font-size: 12.5px; }
-    .gap-title { font-weight: 700; margin-bottom: 3px; }
-    .gap-desc { color: #cbd5e1; }
+    .gap-title { font-weight: 700; margin-bottom: 3px; text-transform: lowercase; }
+    .gap-desc { color: #cbd5e1; text-transform: lowercase; }
     .hidden { display: none !important; }
 
     /* Social Dropdown */
@@ -290,36 +342,36 @@
     }
     .social-dropdown.open { display: flex; }
     .sidebar-head { display: flex; justify-content: space-between; align-items: center; }
-    .sidebar-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+    .sidebar-title { font-size: 13px; font-weight: 800; text-transform: lowercase; letter-spacing: 0.4px; }
     .sidebar-close { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
 
     .search-box { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 13px; }
-    .helper-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .helper-hint { font-size: 11px; color: var(--muted); margin-top: 6px; text-transform: lowercase; }
     .player-list { display: flex; flex-direction: column; gap: 7px; }
     .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border-soft); cursor: pointer; user-select: none; }
     .player-row.is-me { border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.08); }
     .p-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .p-rank { width: 18px; font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
-    .p-avatar { width: 30px; height: 30px; border-radius: 8px; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .p-avatar { width: 30px; height: 30px; border-radius: 8px; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
     .p-name { font-size: 13px; font-weight: 700; }
-    .p-tag { font-size: 10.5px; color: var(--muted); }
+    .p-tag { font-size: 10.5px; color: var(--muted); text-transform: lowercase; }
     .p-right { text-align: right; }
     .p-lvl { font-size: 14px; font-weight: 800; color: var(--accent); }
     .p-delta { font-size: 10.5px; font-weight: 700; color: var(--good); }
     .p-delta.neg { color: var(--danger); }
 
     .context-menu { position: fixed; background: #0d121c; border: 1px solid #334155; border-radius: 10px; padding: 6px; min-width: 210px; z-index: 200; display: none; }
-    .ctx-item { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); padding: 8px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .ctx-item { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); padding: 8px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-transform: lowercase; }
     .ctx-item:hover { background: rgba(56,189,248,0.16); color: #7dd3fc; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; z-index: 150; padding: 16px; }
     .modal { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: #101622; border: 1px solid #2e3b52; border-radius: 16px; padding: 20px; }
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .field label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+    .field label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: lowercase; }
     .field input, .field select { width: 100%; background: #0a0f18; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 13px; }
-    .section-sep { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--accent); font-weight: 800; margin: 14px 0 8px; }
+    .section-sep { font-size: 11.5px; text-transform: lowercase; letter-spacing: 0.4px; color: var(--accent); font-weight: 800; margin: 14px 0 8px; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; text-transform: lowercase; }
   </style>
 </head>
 <body>
@@ -333,15 +385,27 @@
           <div class="brand-mark">
             <span class="brand-dot"></span>
             <span>UKDTracker</span>
-            <span style="font-size:11px;color:var(--muted);font-weight:600;">• Universal Stat Tracker</span>
+            <span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:lowercase;">• universal stat tracker</span>
           </div>
-          <button type="button" class="btn btn-customize" id="customizeToggleBtn" aria-pressed="false">Customize</button>
+          <button type="button" class="btn btn-customize" id="customizeToggleBtn" aria-pressed="false">customize</button>
         </div>
+
+        <div class="top-search-wrap" id="topSearchWrap">
+          <input
+            type="text"
+            class="top-search-input"
+            id="topSearchInput"
+            placeholder="search players (e.g. KaiVlr, flick)..."
+            autocomplete="off"
+          />
+          <div class="top-search-results" id="topSearchResults"></div>
+        </div>
+
         <div class="util-actions">
-          <button class="btn btn-primary" id="openEditBtn">Edit Stats / Export JSON</button>
-          <button class="btn" id="resetBtn">Reset Defaults</button>
+          <button class="btn btn-primary" id="openEditBtn">edit stats / export json</button>
+          <button class="btn" id="resetBtn">reset defaults</button>
           <button class="btn social-toggle-btn" id="openSocialBtn" aria-expanded="false" aria-controls="socialDropdown">
-            <span>👥 Social</span>
+            <span>social</span>
             <span class="social-badge-count" id="socialBoardBadge">3</span>
           </button>
         </div>
@@ -350,93 +414,93 @@
       <!-- HERO -->
       <section class="hero-card">
         <div class="hero-left">
-          <button class="avatar-btn" id="avatarBtn" title="Click to change profile picture">
+          <button class="avatar-btn" id="avatarBtn" title="click to change profile picture">
             <span id="avatarContent">?</span>
-            <span class="avatar-hint">Edit</span>
+            <span class="avatar-hint">edit</span>
           </button>
           <div>
             <div class="hero-handle-row">
               <div class="hero-handle" id="heroHandle">JustaKooli</div>
-              <span class="archetype-pill" id="heroArchetype">All-Rounder</span>
-              <span class="top-game-pill" id="topGamePill">Top: Valorant</span>
+              <span class="archetype-pill" id="heroArchetype">all-rounder</span>
+              <span class="top-game-pill" id="topGamePill">top: valorant • jett</span>
             </div>
-            <div class="hero-sub" id="heroSub">Valorant • R6 Siege • KovaaK's Pure Aim</div>
+            <div class="hero-sub" id="heroSub">valorant • r6 siege • kovaak's pure aim</div>
           </div>
         </div>
 
         <div class="hero-metrics non-custom-section">
           <div class="metric-block">
             <div class="level-num" id="overallLevel">--</div>
-            <div class="metric-label">Overall Level</div>
+            <div class="metric-label">overall level</div>
             <div class="metric-sub" id="overallTier">—</div>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-block">
             <div class="metric-val-lg pct-color" id="playerbasePct">--%</div>
-            <div class="metric-label">Total Playerbase</div>
-            <div class="metric-sub" id="playerbaseSub">Across all games</div>
+            <div class="metric-label">total playerbase</div>
+            <div class="metric-sub" id="playerbaseSub">across all games</div>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-block">
             <div class="ring-wrap" id="repRing">
-              <div class="ring-inner"><span id="repText">0/20</span><span>REPS</span></div>
+              <div class="ring-inner"><span id="repText">0/20</span><span>reps</span></div>
             </div>
-            <div class="metric-label" style="margin-top:4px;">Weekly Focus</div>
+            <div class="metric-label" style="margin-top:4px;">weekly focus</div>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-block playtime-trigger" tabindex="0">
             <div class="metric-val-lg time-color" id="totalPlaytime">--h</div>
-            <div class="metric-label">Total Playtime</div>
-            <div class="metric-sub">Hover for split</div>
+            <div class="metric-label">total playtime</div>
+            <div class="metric-sub">hover for split</div>
             <div class="playtime-tooltip">
-              <div class="tt-title">Playtime by Game</div>
+              <div class="tt-title">playtime by game</div>
               <div class="tt-row"><span>Valorant</span><span id="ttVal">—</span></div>
               <div class="tt-row"><span>R6 Siege</span><span id="ttR6">—</span></div>
               <div class="tt-row"><span>KovaaK's</span><span id="ttKvk">—</span></div>
-              <div class="tt-row"><span>Combined</span><span id="ttTotal">—</span></div>
+              <div class="tt-row"><span>combined</span><span id="ttTotal">—</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TEMPORARY CUSTOMIZE VIEW (Only customizable parts visible) -->
+      <!-- TEMPORARY CUSTOMIZE VIEW -->
       <section class="customize-drawer" id="customizeDrawer">
         <div class="card-header" style="margin-bottom:6px;">
-          <div class="card-title" style="color:#7dd3fc;">Customize Profile &amp; Top Fade Banner</div>
-          <button type="button" class="btn" id="doneCustomizeBtn">Done</button>
+          <div class="card-title" style="color:#7dd3fc;">customize profile &amp; steam top fade banner</div>
+          <button type="button" class="btn" id="doneCustomizeBtn">done</button>
         </div>
         <div class="customize-grid">
           <div class="field">
-            <label>Profile Picture File</label>
+            <label>profile picture file</label>
             <input type="file" id="custAvatarFile" accept="image/*" />
           </div>
           <div class="field">
-            <label>Steam Banner Image URL (optional)</label>
-            <input type="url" id="custBannerUrl" placeholder="Leave blank for ambient only" />
+            <label>steam banner image url (optional)</label>
+            <input type="url" id="custBannerUrl" placeholder="leave blank for ambient only" />
           </div>
           <div class="field">
-            <label>Top Game Main</label>
+            <label>top game main</label>
             <input type="text" id="custMain" placeholder="e.g. Jett" />
           </div>
           <div class="field">
-            <label>Top Game Override</label>
+            <label>top game override</label>
             <select id="custTopGame">
-              <option value="auto">Auto (Highest Hours)</option>
-              <option value="valorant">Valorant</option>
-              <option value="siege">R6 Siege</option>
-              <option value="kovaaks">KovaaK's</option>
+              <option value="auto">auto (highest hours)</option>
+              <option value="valorant">valorant</option>
+              <option value="siege">r6 siege</option>
+              <option value="kovaaks">kovaak's</option>
             </select>
           </div>
         </div>
         <div class="modal-footer" style="margin-top:10px;">
-          <button type="button" class="btn" id="clearVisualsBtn">Clear Avatar &amp; Banner</button>
-          <button type="button" class="btn btn-primary" id="saveCustomizeBtn">Save Visuals</button>
+          <button type="button" class="btn" id="clearVisualsBtn">clear avatar &amp; banner</button>
+          <button type="button" class="btn btn-primary" id="saveCustomizeBtn">save visuals</button>
         </div>
       </section>
 
       <div class="non-custom-section">
         <nav class="tabs-bar">
-          <button class="tab-btn active" data-tab="overview">Overview</button>
+          <button class="tab-btn active" data-tab="overview">overview</button>
           <button class="tab-btn logo-tab" data-tab="valorant" aria-label="Valorant">
             <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#FF4655"/><path d="M12 18L31 44H22L12 30V18Z" fill="white"/><path d="M52 18V30L42 44H33L52 18Z" fill="white"/></svg>
           </button>
@@ -451,19 +515,19 @@
         <section id="tab-overview">
           <div class="grid-2">
             <div class="card">
-              <div class="card-header"><div class="card-title">Overall Stats</div><div class="card-meta" id="totalMatchesMeta">0 matches logged</div></div>
+              <div class="card-header"><div class="card-title">overall stats</div><div class="card-meta" id="totalMatchesMeta">0 matches logged</div></div>
               <div class="stat-grid-2">
-                <div class="mini-stat"><div class="mini-label">Blended Headshot %</div><div class="mini-val accent" id="ovBlendedHS">--%</div><div class="mini-sub">Weighted Val + Siege</div></div>
-                <div class="mini-stat"><div class="mini-label">Total Playerbase</div><div class="mini-val good" id="ovPlayerbase">--%</div><div class="mini-sub" id="ovPlayerbaseSub">Top % across games played</div></div>
-                <div class="mini-stat"><div class="mini-label">Playtime Factor</div><div class="mini-val purple" id="ovPlayFactor">--×</div><div class="mini-sub">Anti-inflation scaling</div></div>
-                <div class="mini-stat"><div class="mini-label">Weekly Delta</div><div class="mini-val warn" id="ovWeeklyDelta">+0.0</div><div class="mini-sub">Local leaderboard pace</div></div>
+                <div class="mini-stat"><div class="mini-label">blended headshot %</div><div class="mini-val accent" id="ovBlendedHS">--%</div><div class="mini-sub">weighted val + siege</div></div>
+                <div class="mini-stat"><div class="mini-label">total playerbase</div><div class="mini-val good" id="ovPlayerbase">--%</div><div class="mini-sub" id="ovPlayerbaseSub">top % across games played</div></div>
+                <div class="mini-stat"><div class="mini-label">playtime factor</div><div class="mini-val purple" id="ovPlayFactor">--×</div><div class="mini-sub">anti-inflation scaling</div></div>
+                <div class="mini-stat"><div class="mini-label">weekly delta</div><div class="mini-val warn" id="ovWeeklyDelta">+0.0</div><div class="mini-sub">local leaderboard pace</div></div>
               </div>
             </div>
             <div class="card">
-              <div class="card-header"><div class="card-title">Pure Aim Sector (KovaaK's)</div><div class="card-meta" id="kvkRankBadge">Voltaic S5</div></div>
+              <div class="card-header"><div class="card-title">pure aim sector (kovaak's)</div><div class="card-meta" id="kvkRankBadge">Voltaic S5</div></div>
               <div style="display:flex;align-items:baseline;gap:12px;">
                 <div style="font-size:46px;font-weight:900;color:#c084fc;line-height:1;" id="ovPureAim">--</div>
-                <div><div style="font-size:13px;font-weight:700;" id="ovPurePct">Top --% of KovaaK's</div><div style="font-size:11.5px;color:var(--muted);">Harmonic mean (anti one-trick)</div></div>
+                <div><div style="font-size:13px;font-weight:700;" id="ovPurePct">top --% of kovaak's</div><div style="font-size:11.5px;color:var(--muted);">harmonic mean (anti one-trick)</div></div>
               </div>
               <div class="gap-box"><div class="gap-title" id="gapTitle">—</div><div class="gap-desc" id="gapDesc">—</div></div>
             </div>
@@ -471,112 +535,112 @@
 
           <div class="grid-2">
             <div class="card">
-              <div class="card-header"><div class="card-title">Cross-Game Skill Radar</div><div class="card-meta">Overall vs. Valorant vs. R6 Siege</div></div>
+              <div class="card-header"><div class="card-title">cross-game skill radar</div><div class="card-meta">overall vs. valorant vs. r6 siege</div></div>
               <canvas id="radarChart" height="230"></canvas>
             </div>
             <div class="card">
-              <div class="card-header"><div class="card-title">Cross-Game Aim &amp; Style Profile</div><div class="card-meta">Combined Val + R6 + KovaaK's</div></div>
+              <div class="card-header"><div class="card-title">cross-game aim &amp; style profile</div><div class="card-meta">combined val + r6 + kovaak's</div></div>
               <div class="aim-archetype-banner">
-                <div><div class="mini-label">Aim Style Archetype</div><div class="aim-type-name" id="aimStyleName">—</div><div class="aim-type-desc" id="aimStyleDesc">—</div></div>
+                <div><div class="mini-label">aim style archetype</div><div class="aim-type-name" id="aimStyleName">—</div><div class="aim-type-desc" id="aimStyleDesc">—</div></div>
                 <span class="archetype-pill" id="aimStyleTag">—</span>
               </div>
               <div class="stat-grid-2">
-                <div class="mini-stat"><div class="mini-label">Click / Flick Index</div><div class="mini-val accent" id="statFlickIdx">--</div><div class="mini-sub">Static + Dynamic + HS%</div></div>
-                <div class="mini-stat"><div class="mini-label">Track / Smooth Index</div><div class="mini-val purple" id="statTrackIdx">--</div><div class="mini-sub">Smooth + Reactivity</div></div>
-                <div class="mini-stat"><div class="mini-label">Cross-Game Win Rate</div><div class="mini-val good" id="statWinRate">--%</div><div class="mini-sub">Val Win% + R6 Win%</div></div>
-                <div class="mini-stat"><div class="mini-label">Target Switch Speed</div><div class="mini-val" id="statSwitchIdx">--</div><div class="mini-sub">KovaaK's Switching %</div></div>
+                <div class="mini-stat"><div class="mini-label">click / flick index</div><div class="mini-val accent" id="statFlickIdx">--</div><div class="mini-sub">static + dynamic + hs%</div></div>
+                <div class="mini-stat"><div class="mini-label">track / smooth index</div><div class="mini-val purple" id="statTrackIdx">--</div><div class="mini-sub">smooth + reactivity</div></div>
+                <div class="mini-stat"><div class="mini-label">cross-game win rate</div><div class="mini-val good" id="statWinRate">--%</div><div class="mini-sub">val win% + r6 win%</div></div>
+                <div class="mini-stat"><div class="mini-label">target switch speed</div><div class="mini-val" id="statSwitchIdx">--</div><div class="mini-sub">kovaak's switching %</div></div>
               </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-header"><div class="card-title">Universal Skill Pillars (Detailed)</div><div class="card-meta">Harder curve • Playtime-weighted confidence</div></div>
+            <div class="card-header"><div class="card-title">universal skill pillars (detailed)</div><div class="card-meta">harder curve • playtime-weighted confidence</div></div>
             <div id="pillarBars"></div>
           </div>
         </section>
 
         <section id="tab-valorant" class="hidden">
           <div class="game-banner banner-val"><div class="banner-left"><div><div class="banner-title">Valorant</div><div class="banner-sub" id="valBannerSub">—</div></div></div><div class="banner-pill" id="valBannerRank">—</div></div>
-          <div class="card"><div class="card-header"><div class="card-title">Valorant Combat Metrics</div></div><div class="stat-grid-3" id="valStatsGrid"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">valorant combat metrics</div></div><div class="stat-grid-3" id="valStatsGrid"></div></div>
         </section>
 
         <section id="tab-siege" class="hidden">
           <div class="game-banner banner-r6"><div class="banner-left"><div><div class="banner-title">Rainbow Six Siege</div><div class="banner-sub" id="r6BannerSub">—</div></div></div><div class="banner-pill" id="r6BannerRank">—</div></div>
-          <div class="card"><div class="card-header"><div class="card-title">Siege Tactical Metrics</div></div><div class="stat-grid-3" id="r6StatsGrid"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">siege tactical metrics</div></div><div class="stat-grid-3" id="r6StatsGrid"></div></div>
         </section>
 
         <section id="tab-kovaaks" class="hidden">
-          <div class="game-banner banner-kvk"><div class="banner-left"><div><div class="banner-title">KovaaK's — Pure Aim</div><div class="banner-sub" id="kvkBannerSub">—</div></div></div><div class="banner-pill" id="kvkBannerRank">—</div></div>
-          <div class="card"><div class="card-header"><div class="card-title">Voltaic Subcategory Percentiles</div></div><div id="kvkBars"></div></div>
+          <div class="game-banner banner-kvk"><div class="banner-left"><div><div class="banner-title">KovaaK's — pure aim</div><div class="banner-sub" id="kvkBannerSub">—</div></div></div><div class="banner-pill" id="kvkBannerRank">—</div></div>
+          <div class="card"><div class="card-header"><div class="card-title">voltaic subcategory percentiles</div></div><div id="kvkBars"></div></div>
         </section>
       </div>
 
-      <footer>UKDTracker • Strict playtime-weighted cross-game scoring • Saves locally in your browser</footer>
+      <footer>ukdtracker • strict playtime-weighted cross-game scoring • saves locally in your browser</footer>
     </main>
 
-    <aside class="social-dropdown" id="socialDropdown" role="region" aria-label="Social and Local Leaderboard">
-      <div class="sidebar-head"><div class="sidebar-title">Social &amp; Local Board</div><button class="sidebar-close" id="closeSocialBtn">×</button></div>
+    <aside class="social-dropdown" id="socialDropdown" role="region" aria-label="social and local leaderboard">
+      <div class="sidebar-head"><div class="sidebar-title">social &amp; local board</div><button class="sidebar-close" id="closeSocialBtn">×</button></div>
       <div>
-        <input type="text" class="search-box" id="friendSearch" placeholder="Search players (right-click to add)..." />
-        <div class="helper-hint">Right-click any player to add/remove from Local Leaderboard.</div>
+        <input type="text" class="search-box" id="friendSearch" placeholder="search players (right-click to add)..." />
+        <div class="helper-hint">right-click any player to add/remove from local leaderboard.</div>
       </div>
-      <div><div class="card-title" style="margin-bottom:8px;">Player Directory</div><div class="player-list" id="directoryList"></div></div>
+      <div><div class="card-title" style="margin-bottom:8px;">player directory</div><div class="player-list" id="directoryList"></div></div>
       <div style="border-top:1px solid var(--border);padding-top:14px;">
-        <div class="sidebar-head" style="margin-bottom:8px;"><div class="card-title">Local Leaderboard</div><span style="font-size:11px;color:var(--muted);" id="lbCount">1 player</span></div>
+        <div class="sidebar-head" style="margin-bottom:8px;"><div class="card-title">local leaderboard</div><span style="font-size:11px;color:var(--muted);" id="lbCount">1 player</span></div>
         <div class="player-list" id="leaderboardList"></div>
       </div>
     </aside>
   </div>
 
   <div class="context-menu" id="contextMenu">
-    <button class="ctx-item" id="ctxToggleLB">Add to Local Leaderboard</button>
-    <button class="ctx-item" id="ctxCompare">Compare on Radar</button>
+    <button class="ctx-item" id="ctxToggleLB">add to local leaderboard</button>
+    <button class="ctx-item" id="ctxCompare">compare on radar</button>
   </div>
 
   <div class="modal-backdrop hidden" id="editModal">
     <div class="modal">
-      <h3 style="margin-bottom:12px;">Edit Stats &amp; Playtime</h3>
-      <div class="section-sep">Player</div>
+      <h3 style="margin-bottom:12px;text-transform:lowercase;">edit stats &amp; playtime</h3>
+      <div class="section-sep">player</div>
       <div class="form-grid">
-        <div class="field"><label>Handle</label><input id="edHandle" /></div>
-        <div class="field"><label>Weekly Focus Reps</label><input id="edReps" type="number" /></div>
-        <div class="field"><label>Valorant Main</label><input id="edValMain" /></div>
-        <div class="field"><label>Siege Main</label><input id="edR6Main" /></div>
+        <div class="field"><label>handle</label><input id="edHandle" /></div>
+        <div class="field"><label>weekly focus reps</label><input id="edReps" type="number" /></div>
+        <div class="field"><label>valorant main</label><input id="edValMain" /></div>
+        <div class="field"><label>siege main</label><input id="edR6Main" /></div>
       </div>
-      <div class="section-sep">Valorant</div>
+      <div class="section-sep">valorant</div>
       <div class="form-grid">
-        <div class="field"><label>Rank</label><input id="edValRank" /></div>
-        <div class="field"><label>Playtime (Hours)</label><input id="edValHours" type="number" step="0.5" /></div>
-        <div class="field"><label>Matches</label><input id="edValMatches" type="number" /></div>
-        <div class="field"><label>Headshot %</label><input id="edValHS" type="number" step="0.1" /></div>
-        <div class="field"><label>First Blood %</label><input id="edValFB" type="number" step="0.1" /></div>
+        <div class="field"><label>rank</label><input id="edValRank" /></div>
+        <div class="field"><label>playtime (hours)</label><input id="edValHours" type="number" step="0.5" /></div>
+        <div class="field"><label>matches</label><input id="edValMatches" type="number" /></div>
+        <div class="field"><label>headshot %</label><input id="edValHS" type="number" step="0.1" /></div>
+        <div class="field"><label>first blood %</label><input id="edValFB" type="number" step="0.1" /></div>
         <div class="field"><label>ADR</label><input id="edValADR" type="number" /></div>
         <div class="field"><label>KAST %</label><input id="edValKAST" type="number" step="0.1" /></div>
-        <div class="field"><label>Win %</label><input id="edValWin" type="number" step="0.1" /></div>
+        <div class="field"><label>win %</label><input id="edValWin" type="number" step="0.1" /></div>
       </div>
-      <div class="section-sep">Rainbow Six Siege</div>
+      <div class="section-sep">rainbow six siege</div>
       <div class="form-grid">
-        <div class="field"><label>Rank</label><input id="edR6Rank" /></div>
-        <div class="field"><label>Playtime (Hours)</label><input id="edR6Hours" type="number" step="0.5" /></div>
-        <div class="field"><label>Matches</label><input id="edR6Matches" type="number" /></div>
-        <div class="field"><label>Headshot %</label><input id="edR6HS" type="number" step="0.1" /></div>
+        <div class="field"><label>rank</label><input id="edR6Rank" /></div>
+        <div class="field"><label>playtime (hours)</label><input id="edR6Hours" type="number" step="0.5" /></div>
+        <div class="field"><label>matches</label><input id="edR6Matches" type="number" /></div>
+        <div class="field"><label>headshot %</label><input id="edR6HS" type="number" step="0.1" /></div>
         <div class="field"><label>K/D</label><input id="edR6KD" type="number" step="0.01" /></div>
-        <div class="field"><label>Win %</label><input id="edR6Win" type="number" step="0.1" /></div>
+        <div class="field"><label>win %</label><input id="edR6Win" type="number" step="0.1" /></div>
         <div class="field"><label>KOST %</label><input id="edR6KOST" type="number" step="0.1" /></div>
       </div>
-      <div class="section-sep">KovaaK's</div>
+      <div class="section-sep">kovaak's</div>
       <div class="form-grid">
-        <div class="field"><label>Playtime (Hours)</label><input id="edKvkHours" type="number" step="0.5" /></div>
-        <div class="field"><label>Static Clicking %</label><input id="edKvkStatic" type="number" /></div>
-        <div class="field"><label>Dynamic Clicking %</label><input id="edKvkDyn" type="number" /></div>
-        <div class="field"><label>Smooth Tracking %</label><input id="edKvkSmooth" type="number" /></div>
-        <div class="field"><label>Reactivity Tracking %</label><input id="edKvkReact" type="number" /></div>
-        <div class="field"><label>Switching %</label><input id="edKvkSwitch" type="number" /></div>
+        <div class="field"><label>playtime (hours)</label><input id="edKvkHours" type="number" step="0.5" /></div>
+        <div class="field"><label>static clicking %</label><input id="edKvkStatic" type="number" /></div>
+        <div class="field"><label>dynamic clicking %</label><input id="edKvkDyn" type="number" /></div>
+        <div class="field"><label>smooth tracking %</label><input id="edKvkSmooth" type="number" /></div>
+        <div class="field"><label>reactivity tracking %</label><input id="edKvkReact" type="number" /></div>
+        <div class="field"><label>switching %</label><input id="edKvkSwitch" type="number" /></div>
       </div>
       <div class="modal-footer">
-        <button class="btn" id="copyJsonBtn">Copy JSON</button>
-        <button class="btn" id="closeEditModal">Cancel</button>
-        <button class="btn btn-primary" id="saveEditBtn">Save &amp; Recalculate</button>
+        <button class="btn" id="copyJsonBtn">copy json</button>
+        <button class="btn" id="closeEditModal">cancel</button>
+        <button class="btn btn-primary" id="saveEditBtn">save &amp; recalculate</button>
       </div>
     </div>
   </div>
@@ -590,11 +654,11 @@
     };
 
     const MOCK_PLAYERS = [
-      { id: "kai", handle: "KaiVlr", avatar: "K", level: 58, delta: 2.4, tag: "Flick Demon", pillars: { mechanics: 79, gameSense: 62, consistency: 65, impact: 70 } },
-      { id: "milo", handle: "MiloR6", avatar: "M", level: 49, delta: 1.1, tag: "Support IGL", pillars: { mechanics: 58, gameSense: 76, consistency: 72, impact: 64 } },
-      { id: "zay", handle: "ZayAim", avatar: "Z", level: 63, delta: 3.1, tag: "Smooth Tracker", pillars: { mechanics: 84, gameSense: 60, consistency: 74, impact: 72 } },
-      { id: "nox", handle: "NoxFPS", avatar: "N", level: 41, delta: -0.6, tag: "Entry Fragger", pillars: { mechanics: 66, gameSense: 48, consistency: 44, impact: 55 } },
-      { id: "sami", handle: "SamiKvk", avatar: "S", level: 55, delta: 1.9, tag: "All-Rounder", pillars: { mechanics: 71, gameSense: 69, consistency: 70, impact: 66 } }
+      { id: "kai", handle: "KaiVlr", avatar: "K", level: 58, delta: 2.4, tag: "flick demon", pillars: { mechanics: 79, gameSense: 62, consistency: 65, impact: 70 } },
+      { id: "milo", handle: "MiloR6", avatar: "M", level: 49, delta: 1.1, tag: "support igl", pillars: { mechanics: 58, gameSense: 76, consistency: 72, impact: 64 } },
+      { id: "zay", handle: "ZayAim", avatar: "Z", level: 63, delta: 3.1, tag: "smooth tracker", pillars: { mechanics: 84, gameSense: 60, consistency: 74, impact: 72 } },
+      { id: "nox", handle: "NoxFPS", avatar: "N", level: 41, delta: -0.6, tag: "entry fragger", pillars: { mechanics: 66, gameSense: 48, consistency: 44, impact: 55 } },
+      { id: "sami", handle: "SamiKvk", avatar: "S", level: 55, delta: 1.9, tag: "all-rounder", pillars: { mechanics: 71, gameSense: 69, consistency: 70, impact: 66 } }
     ];
 
     const STORAGE_KEY = "ukdtracker_state_v5";
@@ -634,15 +698,15 @@
       const p = k.percentiles;
       const flickIdx = clamp(0.40 * p.staticClicking + 0.30 * p.dynamicClicking + 0.30 * ((v.headshotPct * 2 + r.headshotPct) / 2));
       const trackIdx = clamp(0.55 * p.smoothTracking + 0.45 * p.reactivityTracking);
-      const aimStyle = flickIdx - trackIdx >= 5 ? { name: "Flicky Precision Aimer", desc: "Snappy first-shot acquisition.", tag: "Flicky" } : trackIdx - flickIdx >= 5 ? { name: "Smooth Tracking Aimer", desc: "Steady micro-tracking lock.", tag: "Smooth" } : { name: "Balanced Hybrid Aim", desc: "Even flick and tracking split.", tag: "Hybrid" };
+      const aimStyle = flickIdx - trackIdx >= 5 ? { name: "flicky precision aimer", desc: "snappy first-shot acquisition.", tag: "flicky" } : trackIdx - flickIdx >= 5 ? { name: "smooth tracking aimer", desc: "steady micro-tracking lock.", tag: "smooth" } : { name: "balanced hybrid aim", desc: "even flick and tracking split.", tag: "hybrid" };
       const gap = pureAim - pillars.mechanics;
-      const archetype = pillars.mechanics - pillars.gameSense >= 8 ? "Entry Fragger" : pillars.gameSense - pillars.mechanics >= 8 ? "Tactical IGL" : pillars.consistency >= 78 ? "Steady Anchor" : "All-Rounder";
+      const archetype = pillars.mechanics - pillars.gameSense >= 8 ? "entry fragger" : pillars.gameSense - pillars.mechanics >= 8 ? "tactical igl" : pillars.consistency >= 78 ? "steady anchor" : "all-rounder";
       const blendedHS = +((v.headshotPct * v.matches + r.headshotPct * r.matches) / Math.max(1, v.matches + r.matches)).toFixed(1);
       const blendedWin = +((((v.winPct || 50) * v.matches) + (r.winPct * r.matches)) / Math.max(1, v.matches + r.matches)).toFixed(1);
       return {
         overallLevel, tier, topPct, combinedPercentile, totalHours, playFactor: playFactor.toFixed(2), archetype, pillars, pureAim,
-        gapTitle: gap >= 8 ? `Mechanical Surplus (+${gap})` : gap <= -8 ? `High-IQ Carry (${gap})` : "Balanced Transfer",
-        gapDesc: gap >= 8 ? "Pure aim leads in-game impact." : gap <= -8 ? "Game sense carries fights." : "Aim transfers steadily.",
+        gapTitle: gap >= 8 ? `mechanical surplus (+${gap})` : gap <= -8 ? `high-iq carry (${gap})` : "balanced transfer",
+        gapDesc: gap >= 8 ? "pure aim leads in-game impact." : gap <= -8 ? "game sense carries fights." : "aim transfers steadily.",
         flickIdx, trackIdx, aimStyle, blendedHS, blendedWin, totalMatches: v.matches + r.matches,
         games: { val: { mechanics: valMech, gameSense: valGS, consistency: v.acsConsistency || 70, impact: clamp(0.5 * toPct(v.adr, 130, 25) + 0.5 * toPct(v.winPct || 50, 50, 7)) }, r6: { mechanics: r6Mech, gameSense: r6GS, consistency: r.matchConsistency || 68, impact: clamp(0.5 * toPct(r.kd, 1.0, 0.25) + 0.5 * toPct(r.winPct, 50, 7)) } }
       };
@@ -663,17 +727,17 @@
       }
 
       const avBtn = document.getElementById("avatarBtn");
-      avBtn.innerHTML = d.player.avatar ? `<img src="${d.player.avatar}" alt="avatar" /><span class="avatar-hint">Edit</span>` : `<span>?</span><span class="avatar-hint">Edit</span>`;
+      avBtn.innerHTML = d.player.avatar ? `<img src="${d.player.avatar}" alt="avatar" /><span class="avatar-hint">edit</span>` : `<span>?</span><span class="avatar-hint">edit</span>`;
 
       const topGame = getTopGame(d);
-      const topLabel = topGame === "siege" ? `Top: R6 Siege • ${d.siege.main || "Ash"}` : topGame === "kovaaks" ? `Top: KovaaK's • ${d.kovaaks.main || "VT"}` : `Top: Valorant • ${d.valorant.main || "Jett"}`;
+      const topLabel = topGame === "siege" ? `top: r6 siege • ${d.siege.main || "ash"}` : topGame === "kovaaks" ? `top: kovaak's • ${d.kovaaks.main || "vt"}` : `top: valorant • ${d.valorant.main || "jett"}`;
       document.getElementById("heroHandle").textContent = d.player.handle;
       document.getElementById("heroArchetype").textContent = p.archetype;
       document.getElementById("topGamePill").textContent = topLabel;
 
       document.getElementById("overallLevel").textContent = p.overallLevel;
       document.getElementById("overallTier").textContent = p.tier;
-      document.getElementById("playerbasePct").textContent = `Top ${p.topPct}%`;
+      document.getElementById("playerbasePct").textContent = `top ${p.topPct}%`;
       document.getElementById("totalPlaytime").textContent = `${p.totalHours}h`;
       document.getElementById("ttVal").textContent = `${d.valorant.hours}h`;
       document.getElementById("ttR6").textContent = `${d.siege.hours}h`;
@@ -686,14 +750,14 @@
 
       document.getElementById("totalMatchesMeta").textContent = `${p.totalMatches} matches logged`;
       document.getElementById("ovBlendedHS").textContent = `${p.blendedHS}%`;
-      document.getElementById("ovPlayerbase").textContent = `Top ${p.topPct}%`;
+      document.getElementById("ovPlayerbase").textContent = `top ${p.topPct}%`;
       document.getElementById("ovPlayerbaseSub").textContent = `${p.combinedPercentile}th pct of total playerbase`;
       document.getElementById("ovPlayFactor").textContent = `${p.playFactor}×`;
       document.getElementById("ovWeeklyDelta").textContent = `${d.player.weeklyDelta >= 0 ? "+" : ""}${d.player.weeklyDelta}`;
 
       document.getElementById("kvkRankBadge").textContent = `${d.kovaaks.benchmark} • ${d.kovaaks.rank}`;
       document.getElementById("ovPureAim").textContent = p.pureAim;
-      document.getElementById("ovPurePct").textContent = `Top ${Math.max(1, 100 - p.pureAim)}% of KovaaK's`;
+      document.getElementById("ovPurePct").textContent = `top ${Math.max(1, 100 - p.pureAim)}% of kovaak's`;
       document.getElementById("gapTitle").textContent = p.gapTitle;
       document.getElementById("gapDesc").textContent = p.gapDesc;
 
@@ -706,37 +770,37 @@
       document.getElementById("statSwitchIdx").textContent = `${d.kovaaks.percentiles.switching}%`;
 
       renderBars("pillarBars", [
-        { label: "Mechanics / Aim", value: p.pillars.mechanics },
-        { label: "Game Sense", value: p.pillars.gameSense },
-        { label: "Consistency", value: p.pillars.consistency },
-        { label: "Impact", value: p.pillars.impact }
+        { label: "mechanics / aim", value: p.pillars.mechanics },
+        { label: "game sense", value: p.pillars.gameSense },
+        { label: "consistency", value: p.pillars.consistency },
+        { label: "impact", value: p.pillars.impact }
       ]);
 
       const comp = MOCK_PLAYERS.find(x => x.id === comparedPlayerId);
       const datasets = [
-        { label: "You (Overall)", data: [p.pillars.mechanics, p.pillars.gameSense, p.pillars.consistency, p.pillars.impact], backgroundColor: "rgba(56,189,248,0.22)", borderColor: "#38bdf8", borderWidth: 2 },
-        { label: "Valorant", data: [p.games.val.mechanics, p.games.val.gameSense, p.games.val.consistency, p.games.val.impact], backgroundColor: "rgba(255,70,85,0.08)", borderColor: "#ff4655", borderWidth: 1.5 },
-        { label: "R6 Siege", data: [p.games.r6.mechanics, p.games.r6.gameSense, p.games.r6.consistency, p.games.r6.impact], backgroundColor: "rgba(245,158,11,0.08)", borderColor: "#f59e0b", borderWidth: 1.5 }
+        { label: "you (overall)", data: [p.pillars.mechanics, p.pillars.gameSense, p.pillars.consistency, p.pillars.impact], backgroundColor: "rgba(56,189,248,0.22)", borderColor: "#38bdf8", borderWidth: 2 },
+        { label: "valorant", data: [p.games.val.mechanics, p.games.val.gameSense, p.games.val.consistency, p.games.val.impact], backgroundColor: "rgba(255,70,85,0.08)", borderColor: "#ff4655", borderWidth: 1.5 },
+        { label: "r6 siege", data: [p.games.r6.mechanics, p.games.r6.gameSense, p.games.r6.consistency, p.games.r6.impact], backgroundColor: "rgba(245,158,11,0.08)", borderColor: "#f59e0b", borderWidth: 1.5 }
       ];
       if (comp) datasets.push({ label: comp.handle, data: [comp.pillars.mechanics, comp.pillars.gameSense, comp.pillars.consistency, comp.pillars.impact], backgroundColor: "rgba(34,197,94,0.12)", borderColor: "#22c55e", borderWidth: 2, borderDash: [4, 4] });
       if (radarChart) radarChart.destroy();
       radarChart = new Chart(document.getElementById("radarChart"), {
         type: "radar",
-        data: { labels: ["Mechanics", "Game Sense", "Consistency", "Impact"], datasets },
+        data: { labels: ["mechanics", "game sense", "consistency", "impact"], datasets },
         options: { scales: { r: { min: 0, max: 100, grid: { color: "#232c3d" }, angleLines: { color: "#232c3d" }, pointLabels: { color: "#cbd5e1" }, ticks: { display: false } } }, plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } } }
       });
 
       document.getElementById("valBannerSub").textContent = `${d.valorant.matches} matches • ${d.valorant.hours}h logged`;
       document.getElementById("valBannerRank").textContent = d.valorant.rank;
-      renderMiniGrid("valStatsGrid", [{ label: "Headshot %", value: d.valorant.headshotPct + "%", cls: "accent" }, { label: "First Blood %", value: d.valorant.firstBloodPct + "%" }, { label: "ADR", value: d.valorant.adr }, { label: "KAST %", value: d.valorant.kastPct + "%", cls: "good" }, { label: "Win %", value: (d.valorant.winPct || 50) + "%" }, { label: "Playtime", value: d.valorant.hours + "h", cls: "purple" }]);
+      renderMiniGrid("valStatsGrid", [{ label: "headshot %", value: d.valorant.headshotPct + "%", cls: "accent" }, { label: "first blood %", value: d.valorant.firstBloodPct + "%" }, { label: "ADR", value: d.valorant.adr }, { label: "KAST %", value: d.valorant.kastPct + "%", cls: "good" }, { label: "win %", value: (d.valorant.winPct || 50) + "%" }, { label: "playtime", value: d.valorant.hours + "h", cls: "purple" }]);
 
       document.getElementById("r6BannerSub").textContent = `${d.siege.matches} matches • ${d.siege.hours}h logged`;
       document.getElementById("r6BannerRank").textContent = d.siege.rank;
-      renderMiniGrid("r6StatsGrid", [{ label: "Headshot %", value: d.siege.headshotPct + "%", cls: "warn" }, { label: "K/D", value: d.siege.kd }, { label: "Kills/Match", value: d.siege.killsPerMatch }, { label: "Win %", value: d.siege.winPct + "%", cls: "good" }, { label: "KOST %", value: d.siege.kostPct + "%" }, { label: "Playtime", value: d.siege.hours + "h", cls: "purple" }]);
+      renderMiniGrid("r6StatsGrid", [{ label: "headshot %", value: d.siege.headshotPct + "%", cls: "warn" }, { label: "K/D", value: d.siege.kd }, { label: "kills/match", value: d.siege.killsPerMatch }, { label: "win %", value: d.siege.winPct + "%", cls: "good" }, { label: "KOST %", value: d.siege.kostPct + "%" }, { label: "playtime", value: d.siege.hours + "h", cls: "purple" }]);
 
       document.getElementById("kvkBannerSub").textContent = `${d.kovaaks.benchmark} • ${d.kovaaks.hours}h logged`;
       document.getElementById("kvkBannerRank").textContent = d.kovaaks.rank;
-      renderBars("kvkBars", Object.entries(d.kovaaks.percentiles).map(([k, v]) => ({ label: k, value: v })));
+      renderBars("kvkBars", Object.entries(d.kovaaks.percentiles).map(([k, v]) => ({ label: k.replace(/([A-Z])/g, " $1").toLowerCase(), value: v })));
 
       renderSocial(p);
     }
@@ -744,18 +808,74 @@
     function renderSocial(myProfile) {
       const q = (document.getElementById("friendSearch").value || "").toLowerCase().trim();
       const filtered = MOCK_PLAYERS.filter(pl => pl.handle.toLowerCase().includes(q) || pl.tag.toLowerCase().includes(q));
-      document.getElementById("directoryList").innerHTML = filtered.map(pl => `<div class="player-row" data-player-id="${pl.id}"><div class="p-left"><div class="p-avatar">${pl.avatar}</div><div><div class="p-name">${pl.handle}</div><div class="p-tag">${pl.tag}${localLbIds.includes(pl.id) ? " • On Board" : ""}</div></div></div><div class="p-right"><div class="p-lvl">Lv ${pl.level}</div><div class="p-delta ${pl.delta < 0 ? "neg" : ""}">${pl.delta >= 0 ? "+" : ""}${pl.delta}</div></div></div>`).join("");
+      document.getElementById("directoryList").innerHTML = filtered.map(pl => `<div class="player-row" data-player-id="${pl.id}"><div class="p-left"><div class="p-avatar">${pl.avatar}</div><div><div class="p-name">${pl.handle}</div><div class="p-tag">${pl.tag}${localLbIds.includes(pl.id) ? " • on board" : ""}</div></div></div><div class="p-right"><div class="p-lvl">lv ${pl.level}</div><div class="p-delta ${pl.delta < 0 ? "neg" : ""}">${pl.delta >= 0 ? "+" : ""}${pl.delta}</div></div></div>`).join("");
 
-      const board = [{ id: "me", isMe: true, handle: appState.player.handle, avatar: "You", level: myProfile.overallLevel, delta: appState.player.weeklyDelta, tag: `Top ${myProfile.topPct}%` }, ...localLbIds.map(id => MOCK_PLAYERS.find(x => x.id === id)).filter(Boolean)].sort((a, b) => b.level - a.level);
+      const board = [{ id: "me", isMe: true, handle: appState.player.handle, avatar: "you", level: myProfile.overallLevel, delta: appState.player.weeklyDelta, tag: `top ${myProfile.topPct}%` }, ...localLbIds.map(id => MOCK_PLAYERS.find(x => x.id === id)).filter(Boolean)].sort((a, b) => b.level - a.level);
       document.getElementById("lbCount").textContent = `${board.length} player${board.length === 1 ? "" : "s"}`;
       document.getElementById("socialBoardBadge").textContent = String(board.length);
-      document.getElementById("leaderboardList").innerHTML = board.map((pl, idx) => `<div class="player-row ${pl.isMe ? "is-me" : ""}" ${!pl.isMe ? `data-player-id="${pl.id}"` : ""}><div class="p-left"><div class="p-rank">${idx + 1}</div><div class="p-avatar">${pl.avatar}</div><div><div class="p-name">${pl.handle}${pl.isMe ? " (You)" : ""}</div><div class="p-tag">${pl.tag}</div></div></div><div class="p-right"><div class="p-lvl">Lv ${pl.level}</div><div class="p-delta ${pl.delta < 0 ? "neg" : ""}">${pl.delta >= 0 ? "+" : ""}${pl.delta}</div></div></div>`).join("");
+      document.getElementById("leaderboardList").innerHTML = board.map((pl, idx) => `<div class="player-row ${pl.isMe ? "is-me" : ""}" ${!pl.isMe ? `data-player-id="${pl.id}"` : ""}><div class="p-left"><div class="p-rank">${idx + 1}</div><div class="p-avatar">${pl.avatar}</div><div><div class="p-name">${pl.handle}${pl.isMe ? " (you)" : ""}</div><div class="p-tag">${pl.tag}</div></div></div><div class="p-right"><div class="p-lvl">lv ${pl.level}</div><div class="p-delta ${pl.delta < 0 ? "neg" : ""}">${pl.delta >= 0 ? "+" : ""}${pl.delta}</div></div></div>`).join("");
 
       document.querySelectorAll("[data-player-id]").forEach(el => {
-        el.addEventListener("contextmenu", e => { e.preventDefault(); ctxTargetId = el.dataset.playerId; const m = document.getElementById("contextMenu"); const inLB = localLbIds.includes(ctxTargetId); document.getElementById("ctxToggleLB").textContent = inLB ? "Remove from Local Leaderboard" : "Add to Local Leaderboard"; m.style.display = "block"; m.style.left = Math.min(window.innerWidth - 220, e.clientX) + "px"; m.style.top = Math.min(window.innerHeight - 90, e.clientY) + "px"; });
+        el.addEventListener("contextmenu", e => { e.preventDefault(); ctxTargetId = el.dataset.playerId; const m = document.getElementById("contextMenu"); const inLB = localLbIds.includes(ctxTargetId); document.getElementById("ctxToggleLB").textContent = inLB ? "remove from local leaderboard" : "add to local leaderboard"; m.style.display = "block"; m.style.left = Math.min(window.innerWidth - 220, e.clientX) + "px"; m.style.top = Math.min(window.innerHeight - 90, e.clientY) + "px"; });
         el.addEventListener("click", () => { comparedPlayerId = comparedPlayerId === el.dataset.playerId ? null : el.dataset.playerId; renderDashboard(); });
       });
     }
+
+    // Top Search Popover
+    const topSearchInput = document.getElementById("topSearchInput");
+    const topSearchResults = document.getElementById("topSearchResults");
+
+    function renderTopSearch() {
+      const q = (topSearchInput.value || "").toLowerCase().trim();
+      if (!q) {
+        topSearchResults.classList.remove("open");
+        return;
+      }
+      const matches = MOCK_PLAYERS.filter(
+        pl => pl.handle.toLowerCase().includes(q) || pl.tag.toLowerCase().includes(q)
+      );
+      topSearchResults.innerHTML = matches.length
+        ? matches.map(pl => {
+            const inLB = localLbIds.includes(pl.id);
+            return `
+              <div class="player-row" data-search-id="${pl.id}">
+                <div class="p-left">
+                  <div class="p-avatar">${pl.avatar}</div>
+                  <div>
+                    <div class="p-name">${pl.handle}</div>
+                    <div class="p-tag">${pl.tag} • lv ${pl.level}</div>
+                  </div>
+                </div>
+                <button type="button" class="btn" data-lb-toggle="${pl.id}" style="padding:4px 8px;font-size:11px;">
+                  ${inLB ? "on board" : "+ board"}
+                </button>
+              </div>`;
+          }).join("")
+        : `<div class="helper-hint" style="padding:8px;">no players match "${q}"</div>`;
+      topSearchResults.classList.add("open");
+
+      topSearchResults.querySelectorAll("[data-search-id]").forEach(row => {
+        row.addEventListener("click", e => {
+          if (e.target.closest("[data-lb-toggle]")) return;
+          comparedPlayerId = row.dataset.searchId;
+          topSearchResults.classList.remove("open");
+          renderDashboard();
+        });
+      });
+      topSearchResults.querySelectorAll("[data-lb-toggle]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const id = btn.dataset.lbToggle;
+          localLbIds = localLbIds.includes(id) ? localLbIds.filter(x => x !== id) : [...localLbIds, id];
+          localStorage.setItem(LB_KEY, JSON.stringify(localLbIds));
+          renderDashboard();
+          renderTopSearch();
+        });
+      });
+    }
+
+    topSearchInput.addEventListener("input", renderTopSearch);
+    topSearchInput.addEventListener("focus", renderTopSearch);
 
     // Customize Mode
     const setCustomizeMode = on => {
@@ -806,6 +926,9 @@
     // Context + Dropdown + Tabs + Edit
     document.addEventListener("click", e => {
       document.getElementById("contextMenu").style.display = "none";
+      if (!document.getElementById("topSearchWrap").contains(e.target)) {
+        topSearchResults.classList.remove("open");
+      }
       const dd = document.getElementById("socialDropdown"), btn = document.getElementById("openSocialBtn");
       if (!dd.contains(e.target) && !btn.contains(e.target)) { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
     });
@@ -832,7 +955,7 @@
       appState.kovaaks.hours = +edKvkHours.value || 0; appState.kovaaks.percentiles = { staticClicking: +edKvkStatic.value || 0, dynamicClicking: +edKvkDyn.value || 0, smoothTracking: +edKvkSmooth.value || 0, reactivityTracking: +edKvkReact.value || 0, switching: +edKvkSwitch.value || 0 };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); editModal.classList.add("hidden"); renderDashboard();
     });
-    copyJsonBtn.addEventListener("click", async () => { await navigator.clipboard.writeText(JSON.stringify(appState, null, 2)); copyJsonBtn.textContent = "Copied!"; setTimeout(() => copyJsonBtn.textContent = "Copy JSON", 1500); });
+    copyJsonBtn.addEventListener("click", async () => { await navigator.clipboard.writeText(JSON.stringify(appState, null, 2)); copyJsonBtn.textContent = "copied!"; setTimeout(() => copyJsonBtn.textContent = "copy json", 1500); });
     resetBtn.addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); appState = JSON.parse(JSON.stringify(DEFAULT_STATS)); renderDashboard(); });
 
     (async function init() {
